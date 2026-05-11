@@ -900,7 +900,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   !
   !------------------------------------------------------------------
   !
-
+  USE fft_wave, ONLY: wave_g2r
   IMPLICIT NONE
   
   COMPLEX(KIND=DP),DIMENSION(:), INTENT(IN)  :: psi
@@ -916,10 +916,14 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   INTEGER                  :: ibnd2, is, npw_, ngm_, nnr_
   INTEGER                  :: nrec
   INTEGER                  :: i,j     
+  INTEGER                  :: hm_wave(3)     
   !
   npw_=npwt
   ngm_=dfftt%ngm
   nnr_=dfftt%nnr
+  hm_wave(1) = 1
+  hm_wave(2) = npw_
+  hm_wave(3) = 1
   !   
   !$acc data create( vhart(1:nnr_,1:nspin) &
   !$acc& ,pseudo_dens_c(1:nnr_),psitemp(1:nnr_),psi_int(1:nnr_,1:nbnd)) &
@@ -1106,7 +1110,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
              & + AIMAG(vhart(1:nnr_,1)) * AIMAG(psi(1:nnr_))
         !$acc end  kernels
         ! 
-        CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        !CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        CALL wave_g2r(orbital(1:npw_, ibnd2:ibnd2),psitemp,dfftt,howmany_set=hm_wave)
         !
         !
         !$acc kernels
