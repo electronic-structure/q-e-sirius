@@ -1109,8 +1109,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
              & + DBLE(vhart(1:nnr_, 1)) * DBLE(psi(1:nnr_)) &
              & + AIMAG(vhart(1:nnr_,1)) * AIMAG(psi(1:nnr_))
         !$acc end  kernels
-        ! 
-        !CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        !  
         CALL wave_g2r(orbital(1:npw_, ibnd2:ibnd2),psitemp,dfftt,howmany_set=hm_wave)
         !
         !
@@ -1237,8 +1236,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
              & + DBLE(vhart(1:nnr_, 1)) * DBLE(psi(1:nnr_))
         !$acc end kernels
-        !
-        CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        ! 
+        CALL wave_g2r(orbital(1:npw_, ibnd2:ibnd2),psitemp,dfftt,howmany_set=hm_wave)
         !
         !
         !$acc kernels
@@ -1640,34 +1639,5 @@ SUBROUTINE fwfft_orbital_custom_gamma(orbital, ibnd, nbnd, npwt, dfftt)
   RETURN
   !
 END SUBROUTINE fwfft_orbital_custom_gamma
-
-SUBROUTINE invfft_orbital_ibnd2_gamma(orbital, psitemp, ibnd2, npwt, dfftt)
-
-  USE kinds,        ONLY : DP
-  USE fft_types,    ONLY : fft_type_descriptor
-
-  IMPLICIT NONE
-
-  COMPLEX(DP), INTENT(IN)    :: orbital(:,:)
-  INTEGER, INTENT(IN)        :: ibnd2, npwt
-  TYPE(fft_type_descriptor), INTENT(IN)  :: dfftt
-  COMPLEX(DP), INTENT(OUT)   :: psitemp(:) 
-  !
-  !$acc data copyin(orbital(1:npwt,ibnd2)) copyout(psitemp)
-  !$acc kernels
-  psitemp=(0.0_dp, 0.0_dp) 
-  !
-  psitemp(dfftt%nl(1:npwt))  = orbital(1:npwt,ibnd2)
-  psitemp(dfftt%nlm(1:npwt)) = CONJG(orbital(1:npwt,ibnd2))
-  !$acc end kernels
-  !
-  !$acc host_data use_device(psitemp)
-  CALL invfft ('Wave', psitemp, dfftt)
-  !$acc end host_data 
-  !
-  !$acc end data
-  RETURN
-  !
-END SUBROUTINE invfft_orbital_ibnd2_gamma
 
 END MODULE lr_exx_kernel
