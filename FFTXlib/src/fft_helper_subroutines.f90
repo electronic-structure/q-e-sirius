@@ -355,6 +355,23 @@ CONTAINS
        pack_size = (group_size/2) ! This is FLOOR(group_size/2)
        remainder = group_size - 2*pack_size
        howmany   = pack_size + remainder
+
+       IF (group_size > 100000) THEN
+        group_size = group_size -100000
+        !$acc kernels
+        psi(1:desc%nnr*group_size) = (0.d0,0.d0)
+        !$acc end kernels
+        !
+        !$acc parallel loop collapse(2)
+        DO idx = 0, group_size-1
+          DO ig = 1, n
+            psi(desc%nl(ig)  + idx*v_siz)  =c(ig,idx+1)
+            psi(desc%nlm(ig)  + idx*v_siz) =CONJG(c(ig,idx+1))
+          ENDDO
+        ENDDO
+        !
+       ELSE
+
        !
        !$acc kernels
        psi(1:desc%nnr*howmany) = (0.d0,0.d0)
@@ -377,6 +394,7 @@ CONTAINS
              psi(desc%nl(ig) + pack_size*v_siz) = c(ig,group_size)
              psi(desc%nlm(ig) + pack_size*v_siz) = CONJG(c(ig,group_size))
           ENDDO
+       ENDIF
        ENDIF
        !
      ELSE
