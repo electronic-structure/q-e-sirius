@@ -924,6 +924,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   INTEGER :: incr, hm_vec(3), group_size
   COMPLEX(DP), ALLOCATABLE :: psitemp_b(:), pseudo_dens_c_b(:), vhart_b(:)
   !
+  CALL start_clock('k1d_term_gamma')
+  !
   npw_=npwt
   ngm_=dfftt%ngm
   nnr_=dfftt%nnr
@@ -1208,6 +1210,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   !
   
   !$acc end data 
+  !
+  CALL start_clock('k1d_term_gamma')
   !
 END SUBROUTINE k1d_term_gamma_sr
 !
