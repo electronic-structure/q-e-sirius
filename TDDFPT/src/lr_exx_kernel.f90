@@ -995,11 +995,13 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      ! start second loop over bands
      !  
      #if defined __BATCH
-     incr = 1
+     incr = 16
+     call start_clock('alloc')
      ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
             &  vhart_b(nnr_*incr))
      !$acc data create (pseudo_dens_c_b, psitemp_b, &
      !$acc& vhart_b )
+     call stop_clock('alloc')
      DO ibnd2=1,ibnd-1,incr
         !
         group_size = MIN(incr, ibnd-ibnd2)
@@ -1065,20 +1067,23 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec)
         !
         !
-        !$acc parallel loop collapse(2)
+        !$acc parallel loop collapse(2) 
         DO i = 0, group_size-1
            DO j = 1, nnr_
+              !$acc atomic update
               psi_int(j,ibnd) = psi_int(j,ibnd) &
                & + DBLE(vhart_b(j +i*nnr_)) * DBLE(psitemp_b(i*nnr_+j))
-              !
+              !$acc atomic update              
               psi_int(j,ibnd+1) = psi_int(j,ibnd+1) &
                & + AIMAG(vhart_b(j + i*nnr_)) * DBLE(psitemp_b(i*nnr_+j))
            ENDDO
         ENDDO 
         !
-     ENDDO 
+     ENDDO
+     call start_clock('dealloc') 
      !$acc end data
      DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
+     call stop_clock('dealloc')
      #else
      DO ibnd2=1,ibnd-1,1  
         !
@@ -1211,7 +1216,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   
   !$acc end data 
   !
-  CALL start_clock('k1d_term_gamma')
+  CALL stop_clock('k1d_term_gamma')
   !
 END SUBROUTINE k1d_term_gamma_sr
 !
@@ -1305,6 +1310,7 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   INTEGER                  :: ibnd2, is, npw_,ngm_, nnr_,i
   !
+  CALL start_clock('k2d_term_gamma')
   nnr_ = dfftt%nnr
   ngm_ = dfftt%ngm
   npw_ = npwt
@@ -1439,6 +1445,8 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   ENDDO
   !
   !$acc end data 
+  ! 
+  CALL stop_clock('k2d_term_gamma')
   !
 END SUBROUTINE k2d_term_gamma_sr
 !
