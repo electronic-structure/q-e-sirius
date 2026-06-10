@@ -1345,24 +1345,13 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
              & w2*AIMAG(psi(1:nnr_))*DBLE(red_revc0(1:nnr_,ibnd2,1)), kind=DP )
         !$acc end kernels
         !
-        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
-        !
-        !
-        ! Finally return the interaction
-        !
+     ELSE
         !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-        !
-        !$acc end kernels
-     ELSE     
-        !$acc kernels     
         pseudo_dens_c(1:nnr_) = CMPLX( &
              & w1*DBLE(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
              & w2*AIMAG(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
         !$acc end kernels
-        !
+     END IF     
         CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
         !
         !
@@ -1372,9 +1361,27 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
         psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
              & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
              & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-        !$acc end kernels
         !
-     ENDIF
+        !$acc end kernels
+!     ELSE     
+!        !$acc kernels     
+!        pseudo_dens_c(1:nnr_) = CMPLX( &
+!             & w1*DBLE(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
+!             & w2*AIMAG(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
+!        !$acc end kernels
+!        !
+!        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
+!        !
+!        !
+!        ! Finally return the interaction
+!        !
+!        !$acc kernels
+!        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
+!             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
+!             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
+!        !$acc end kernels
+!        !
+!     ENDIF
      !
      !
   ENDDO
