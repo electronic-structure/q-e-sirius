@@ -1308,7 +1308,11 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   ! Workspaces
   !
-  INTEGER                  :: ibnd2, is, npw_,ngm_, nnr_,i
+  INTEGER                  :: ibnd2, is, npw_,ngm_, nnr_,i,j
+  !
+  ! Batching
+  INTEGER incr, group_size
+  COMPLEX(DP), ALLOCATABLE :: psitemp_b(:), pseudo_dens_c_b(:), vhart_b(:) 
   !
   CALL start_clock('k2d_term_gamma')
   nnr_ = dfftt%nnr
@@ -1325,6 +1329,77 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !$acc end kernels
   !
   !
+  #if defined __BATCH2
+  !
+  incr = 16
+  ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
+         &  vhart_b(nnr_*incr))
+  ! 
+  !$acc data create (pseudo_dens_c_b, psitemp_b, &
+  !$acc& vhart_b )
+  DO ibnd2=1,nbnd,incr
+     !
+     !
+     group_size = MIN(incr, nbnd-ibnd2+1)
+     !
+     !
+     ! Set up the pseudo density for this Hartree like interaction.
+     !
+     !$acc kernels
+     vhart_b(:) = (0.d0,0.d0)
+     pseudo_dens_c_b(:) = (0.d0,0.d0)
+     !$acc end kernels
+     !
+     ! The following code is to check if the value of ibnd2 is even or odd
+     ! and therefore whether the REAL or IMAGINARY part of red_revc0 is to be
+     ! used. This is because red_revc0 is stored using gamma_tricks.
+     !
+     DO i = 0, group_size-1
+     IF (MOD(ibnd2+i,2)==1) THEN
+        !$acc parallel loop
+        DO j = 1, nnr_
+           pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(psi(j)) *&
+             & DBLE(red_revc0(j,ibnd2+i,1)), &
+             & w2*AIMAG(psi(j)) *&
+             & DBLE(red_revc0(j,ibnd2+i,1)), kind=DP ) 
+        ENDDO
+     ELSE
+        !$acc parallel loop
+        DO j = 1, nnr_
+           pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(psi(j)) *&
+             &AIMAG(red_revc0(j,ibnd2+i-1,1)),&
+             &w2*AIMAG(psi(j)) *&
+             &AIMAG(red_revc0(j,ibnd2+i-1,1)), kind=DP )
+        ENDDO
+     ENDIF
+     ENDDO
+     !
+     CALL convolution(pseudo_dens_c_b(:), vhart_b(:), fac_in(:), dfftt,howmany=group_size)
+     !
+     !
+     ! Finally return the interaction
+     !
+     !$acc parallel loop collapse(2)
+     DO i = 0, group_size-1
+        DO j = 1, nnr_
+           !
+           psi_int(j,ibnd2+i) = psi_int(j,ibnd2+i) &
+                & +DBLE(vhart_b(j+i*nnr_)) * DBLE(red_revc0(j,ibnd,1)) &
+                & +AIMAG(vhart_b(j+i*nnr_)) * AIMAG(red_revc0(j,ibnd,1)) 
+        ENDDO
+     ENDDO
+     !!$acc kernels
+     !psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
+     !     & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
+     !     & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
+     !!
+     !!$acc end kernels
+     !
+     !
+  ENDDO
+  !$acc end data
+  DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
+  #else
   DO ibnd2=1,nbnd,1
      !
      ! Set up the pseudo density for this Hartree like interaction.
@@ -1363,28 +1438,11 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
              & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
         !
         !$acc end kernels
-!     ELSE     
-!        !$acc kernels     
-!        pseudo_dens_c(1:nnr_) = CMPLX( &
-!             & w1*DBLE(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
-!             & w2*AIMAG(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
-!        !$acc end kernels
-!        !
-!        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
-!        !
-!        !
-!        ! Finally return the interaction
-!        !
-!        !$acc kernels
-!        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-!             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-!             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-!        !$acc end kernels
-!        !
-!     ENDIF
      !
      !
   ENDDO
+  !
+  #endif
   !
   !$acc end data 
   ! 
