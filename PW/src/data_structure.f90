@@ -31,6 +31,7 @@ SUBROUTINE data_structure( gamma_only )
   ! FIXME: find a better way to transmit these three variables, or remove them
   USE realus,     ONLY : real_space
   USE symm_base,  ONLY : fft_fact
+  USE control_flags,        ONLY: many_fft, use_gpu
   USE command_line_options, ONLY: pencil_decomposition_
   USE command_line_options, ONLY : nmany_
   !
@@ -68,6 +69,13 @@ SUBROUTINE data_structure( gamma_only )
   CALL mp_max( gkcut, inter_pool_comm )
   !
   ! ... set up fft descriptors, including parallel stuff: sticks, planes, etc.
+#if defined(__CUDA)
+  IF (use_gpu .AND. nmany_>1) many_fft = nmany_
+#elif defined(__OPENMP_GPU)
+  IF (nmany_>1) many_fft = nmany_
+#endif
+  !
+  !
   !
   ! task group are disabled if real_space calculation of calbec is used
   dffts%has_task_groups = (ntask_groups >1) .AND. .NOT. real_space

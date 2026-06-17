@@ -993,9 +993,9 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      !
      !
      ! start second loop over bands
-     !  
+        
      #if defined __BATCH
-     incr = 16
+      incr = dfftt%batchsize
      call start_clock('alloc')
      ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
             &  vhart_b(nnr_*incr))
@@ -1331,7 +1331,8 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   #if defined __BATCH2
   !
-  incr = 16
+  incr = dfftt%batchsize
+  print *, incr
   ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
          &  vhart_b(nnr_*incr))
   ! 
