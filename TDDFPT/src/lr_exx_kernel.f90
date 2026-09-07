@@ -995,13 +995,11 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      ! start second loop over bands
         
      #if defined __BATCH
-      incr = dfftt%batchsize
-     call start_clock('alloc')
+     incr = dfftt%batchsize 
      ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
             &  vhart_b(nnr_*incr))
      !$acc data create (pseudo_dens_c_b, psitemp_b, &
-     !$acc& vhart_b )
-     call stop_clock('alloc')
+     !$acc& vhart_b ) 
      DO ibnd2=1,ibnd-1,incr
         !
         group_size = MIN(incr, ibnd-ibnd2)
@@ -1040,9 +1038,6 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         ENDIF
         ENDDO
         !
-        !DO i = 0, group_size-1 
-        !CALL convolution(pseudo_dens_c_b(i*nnr_+1:(i+1)*nnr_), vhart_b(i*nnr_+1:(i+1)*nnr_), fac_in(:), dfftt)
-        !ENDDO
         CALL convolution(pseudo_dens_c_b(:), vhart_b(:), fac_in(:), dfftt,howmany=group_size)
         !
         ! Finally return the interaction psi_int for terms:
@@ -1061,9 +1056,6 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
            ENDDO
         ENDDO   
         !   
-       ! DO i = 0, group_size-1
-       !    CALL wave_g2r(orbital(1:npw_,ibnd2+i:ibnd2+i),psitemp_b(i*nnr_+1:(i+1)*nnr_),dfftt, howmany_set=hm_wave)
-       ! ENDDO
         CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec)
         !
         !
@@ -1080,10 +1072,10 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         ENDDO 
         !
      ENDDO
-     call start_clock('dealloc') 
+     ! 
      !$acc end data
      DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
-     call stop_clock('dealloc')
+     ! 
      #else
      DO ibnd2=1,ibnd-1,1  
         !
@@ -1332,7 +1324,10 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   #if defined __BATCH2
   !
   incr = dfftt%batchsize
-  print *, incr
+  ! These allocations should not be in a frequently called loop
+  ! such as this one, but the impact on the runtime seems to be 
+  ! negligible. In the future it would be better to move them 
+  ! at the module level. 
   ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
          &  vhart_b(nnr_*incr))
   ! 
@@ -1389,13 +1384,6 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
                 & +AIMAG(vhart_b(j+i*nnr_)) * AIMAG(red_revc0(j,ibnd,1)) 
         ENDDO
      ENDDO
-     !!$acc kernels
-     !psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-     !     & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-     !     & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-     !!
-     !!$acc end kernels
-     !
      !
   ENDDO
   !$acc end data
