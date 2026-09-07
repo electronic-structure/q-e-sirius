@@ -1056,9 +1056,6 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
            ENDDO
         ENDDO   
         !   
-       ! DO i = 0, group_size-1
-       !    CALL wave_g2r(orbital(1:npw_,ibnd2+i:ibnd2+i),psitemp_b(i*nnr_+1:(i+1)*nnr_),dfftt, howmany_set=hm_wave)
-       ! ENDDO
         CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec, unpaired=.TRUE.)
         !
         !
