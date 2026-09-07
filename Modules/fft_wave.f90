@@ -92,7 +92,7 @@ CONTAINS
   !
   !
   !----------------------------------------------------------------------
-  SUBROUTINE wave_g2r( f_in, f_out, dfft, igk, howmany_set )
+  SUBROUTINE wave_g2r( f_in, f_out, dfft, igk, howmany_set, unpaired )
     !--------------------------------------------------------------------
     !! Wave function FFT from G to R-space.
     !
@@ -109,10 +109,11 @@ CONTAINS
     INTEGER, OPTIONAL, INTENT(IN) :: igk(:)
     !! index of G corresponding to a given index of k+G
     INTEGER, OPTIONAL, INTENT(IN) :: howmany_set(3)
-    !! gpu-enabled only (many_fft>1 case):  
-    !! (1) group_size;  
-    !! (2) true dimension of psi;  
+    !! gpu-enabled only (many_fft>1 case):
+    !! (1) group_size;
+    !! (2) true dimension of psi;
     !! (3) howmany (if gamma) or group_size (if k).
+    LOGICAL, OPTIONAL, INTENT(IN) :: unpaired
     !
     ! ... local variables
     INTEGER :: npw, dim2
@@ -125,7 +126,7 @@ CONTAINS
     IF (gamma_only) THEN
       !
       IF (PRESENT(howmany_set)) THEN
-        CALL fftx_c2psi_gamma( dfft, f_out, f_in, howmany_set=howmany_set(1:2) )
+        CALL fftx_c2psi_gamma( dfft, f_out, f_in, howmany_set=howmany_set(1:2), unpaired=unpaired )
       ELSE
         IF (dim2/=2) CALL fftx_c2psi_gamma( dfft, f_out, f_in(:,1:1) )
         IF (dim2==2) CALL fftx_c2psi_gamma( dfft, f_out, f_in(:,1:1), ca=f_in(:,2) )

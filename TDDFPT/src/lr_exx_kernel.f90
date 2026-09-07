@@ -1003,7 +1003,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      DO ibnd2=1,ibnd-1,incr
         !
         group_size = MIN(incr, ibnd-ibnd2)
-        hm_vec(1) = group_size + 100000
+        hm_vec(1) = group_size
         hm_vec(2) = npw_
         hm_vec(3) = group_size
         !
@@ -1056,7 +1056,10 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
            ENDDO
         ENDDO   
         !   
-        CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec)
+       ! DO i = 0, group_size-1
+       !    CALL wave_g2r(orbital(1:npw_,ibnd2+i:ibnd2+i),psitemp_b(i*nnr_+1:(i+1)*nnr_),dfftt, howmany_set=hm_wave)
+       ! ENDDO
+        CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec, unpaired=.TRUE.)
         !
         !
         !$acc parallel loop collapse(2) 

@@ -314,7 +314,7 @@ CONTAINS
   END SUBROUTINE
   !
   !---------------------------------------------------------------------
-  SUBROUTINE fftx_c2psi_gamma( desc, psi, c, ca, howmany_set )
+  SUBROUTINE fftx_c2psi_gamma( desc, psi, c, ca, howmany_set, unpaired )
      !------------------------------------------------------------------
      !! Copy wave-functions from 1D array (c_bgrp) to 3D array (psi) in 
      !! Fourier space - gamma case.
@@ -330,10 +330,12 @@ CONTAINS
      COMPLEX(DP), OPTIONAL, INTENT(IN) :: ca(:)
      INTEGER, OPTIONAL, INTENT(IN) :: howmany_set(2)
      ! howmany_set(1)=group_size ; howmany_set(2)=npw
+     LOGICAL, OPTIONAL, INTENT(IN) :: unpaired
      !
      COMPLEX(DP), PARAMETER :: ci=(0.0d0,1.0d0)
      INTEGER :: ig, idx, n, v_siz, pack_size, remainder, howmany, &
                 group_size
+     LOGICAL :: is_unpaired
      !
      !$acc data present_or_copyin(c,desc) present_or_copyout(psi)
      !$acc data present_or_copyin(desc%nl,desc%nlm)
@@ -356,8 +358,10 @@ CONTAINS
        remainder = group_size - 2*pack_size
        howmany   = pack_size + remainder
 
-       IF (group_size > 100000) THEN
-        group_size = group_size -100000
+       is_unpaired = .FALSE.
+       IF (PRESENT(unpaired)) is_unpaired = unpaired
+
+       IF (is_unpaired) THEN
         !$acc kernels
         psi(1:desc%nnr*group_size) = (0.d0,0.d0)
         !$acc end kernels
