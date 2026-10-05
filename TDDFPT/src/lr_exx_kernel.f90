@@ -1304,7 +1304,7 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   ! Batching
   INTEGER incr, group_size
-  COMPLEX(DP), ALLOCATABLE :: psitemp_b(:), pseudo_dens_c_b(:), vhart_b(:) 
+  COMPLEX(DP), ALLOCATABLE :: pseudo_dens_c_b(:), vhart_b(:) 
   !
   CALL start_clock('k2d_term_gamma')
   nnr_ = dfftt%nnr
@@ -1328,10 +1328,10 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   ! such as this one, but the impact on the runtime seems to be 
   ! negligible. In the future it would be better to move them 
   ! at the module level. 
-  ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
+  ALLOCATE (pseudo_dens_c_b(nnr_*incr), &
          &  vhart_b(nnr_*incr))
   ! 
-  !$acc data create (pseudo_dens_c_b, psitemp_b, &
+  !$acc data create (pseudo_dens_c_b, &
   !$acc& vhart_b )
   DO ibnd2=1,nbnd,incr
      !
@@ -1387,7 +1387,7 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
      !
   ENDDO
   !$acc end data
-  DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
+  DEALLOCATE(pseudo_dens_c_b, vhart_b)
   #else
   DO ibnd2=1,nbnd,1
      !
