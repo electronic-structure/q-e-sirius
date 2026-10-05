@@ -1603,8 +1603,11 @@ SUBROUTINE convolution(in_r, out_r, f_g, dfftt, howmany)
   USE fft_types, ONLY : fft_type_descriptor 
   IMPLICIT NONE
   !
-  COMPLEX(DP), INTENT(IN)  :: in_r(:)  
-  COMPLEX(DP), INTENT(OUT) :: out_r(:)  
+  ! fwfft overwrites in_r with its Fourier transform
+  COMPLEX(DP), INTENT(INOUT)  :: in_r(:)
+  ! out_r(:) must be zeroed when convolution is called
+  ! only the nl and nlm components are set before the invfft
+  COMPLEX(DP), INTENT(INOUT) :: out_r(:)  
   REAL(DP), INTENT(IN) :: f_g(:)
   TYPE(fft_type_descriptor), INTENT(IN) :: dfftt
   INTEGER, OPTIONAL, INTENT(IN) :: howmany
@@ -1615,7 +1618,8 @@ SUBROUTINE convolution(in_r, out_r, f_g, dfftt, howmany)
   ngm_=dfftt%ngm
   nnr_=dfftt%nnr
   !
-  !$acc data copyin(in_r(:),f_g(:)) copy(out_r(:))
+  ! in_r(:) is copied back on host to match the CPU behaviour of the code
+  !$acc data copyin(f_g(:)) copy(in_r(:),out_r(:))
   IF (PRESENT(howmany)) THEN
      !
      !$acc host_data use_device(in_r)
