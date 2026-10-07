@@ -1055,7 +1055,11 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
                    & + AIMAG(vhart_b(j+i*nnr_)) * AIMAG(psi(j))
            ENDDO
         ENDDO   
-        !   
+        ! Since psitemp_b is processed below with DBLE, 
+        ! each real band has to be processed on its own. 
+        ! The  packing of two real bands in a single complex FFT
+        ! is disabled via the unpaired logical 
+        ! argument (see the comments in wave_g2r def in Modules/fft_wave.f90)
         CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec, unpaired=.TRUE.)
         !
         !

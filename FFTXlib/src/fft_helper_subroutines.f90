@@ -331,6 +331,9 @@ CONTAINS
      INTEGER, OPTIONAL, INTENT(IN) :: howmany_set(2)
      ! howmany_set(1)=group_size ; howmany_set(2)=npw
      LOGICAL, OPTIONAL, INTENT(IN) :: unpaired
+     ! if unpaired=.TRUE. : each band has its own FFT, instead of 
+     ! packing the FFT of two real bands in a single complex FFT
+     ! default: .FALSE.
      !
      COMPLEX(DP), PARAMETER :: ci=(0.0d0,1.0d0)
      INTEGER :: ig, idx, n, v_siz, pack_size, remainder, howmany, &

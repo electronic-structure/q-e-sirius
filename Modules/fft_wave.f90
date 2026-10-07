@@ -114,6 +114,12 @@ CONTAINS
     !! (2) true dimension of psi;
     !! (3) howmany (if gamma) or group_size (if k).
     LOGICAL, OPTIONAL, INTENT(IN) :: unpaired
+    !! gamma only, to be used in conjunction with howmany_set
+    !! if .true. each band has itw own FFT (no coalescing of 
+    !! two real bands in one complex FFT). Howmany_set(3) must then 
+    !! be equal to group_size and not to group_size/2.
+    !! By default (this is specified inside fftx_c2psi_gamma) 
+    !! unpaired = .FALSE.
     !
     ! ... local variables
     INTEGER :: npw, dim2
