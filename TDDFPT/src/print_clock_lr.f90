@@ -73,8 +73,6 @@ SUBROUTINE print_clock_lr()
    CALL print_clock( 'lr_exx_int')
    CALL print_clock( 'lr_exx_noint')
    CALL print_clock( 'k1d_term_gamma')
-   CALL print_clock( 'alloc')
-   CALL print_clock( 'dealloc')
    CALL print_clock( 'k2d_term_gamma')
    !
    WRITE( stdout, * )
