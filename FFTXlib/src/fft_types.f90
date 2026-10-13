@@ -993,7 +993,6 @@ CONTAINS
 
      REAL(DP) :: gcut, gkcut, dual
      INTEGER  :: ngm, ngw
-     INTEGER  :: nsubbatches, nmany_cpu
      !write (6,*) ' inside fft_type_init' ; FLUSH(6)
 
      dual = fft_dual
@@ -1010,26 +1009,6 @@ CONTAINS
      END IF
      !write (*,*) 'FFT_TYPE_INIT pers, gkcut,gcut', pers, gkcut, gcut
 
-     ! the nmany variable set from command line, in a CPU run, is referred to a different 
-     ! implementation (pencil-decomp with omp tasks over bands) with respect to the
-     ! one used in a GPU run. In the latter case nmany defines the FFT batch size to  
-     ! be processed on GPU.
-     nmany_cpu=nmany     
-     !
-#if defined(__CUDA) || defined(__OPENMP_GPU)
-     IF (nmany>1) THEN
-       IF (nmany<4) THEN
-          CALL fftx_error__(' fft_type_init ', ' The FFT batch-size enforced from input was too small. ', 1 )
-       ENDIF
-       dfft%batchsize    = nmany
-#if defined(__CUDA)
-       dfft%nstream_many = nmany
-#endif
-       dfft%subbatchsize = nmany/4
-       nmany_cpu = 1
-     ENDIF
-#endif
-     !
      IF( .NOT. ALLOCATED( dfft%nsp ) ) THEN
         CALL fft_type_allocate( dfft, at, bg, gcut, comm, fft_fact=fft_fact, nyfft=nyfft )
      ELSE
@@ -1041,7 +1020,7 @@ CONTAINS
      IF ( PRESENT (use_pd) ) dfft%use_pencil_decomposition = use_pd
      IF ( ( .not. dfft%use_pencil_decomposition ) .and. ( nyfft > 1 ) ) &
         CALL fftx_error_uniform__(' fft_type_init ', ' Slab decomposition and task groups not implemented. ', 1, dfft%comm )
-     
+
      dfft%lpara = lpara  !  this descriptor can be either a descriptor for a
                          !  parallel FFT or a serial FFT even in parallel build
 
@@ -1063,7 +1042,7 @@ CONTAINS
      CALL get_sticks(  smap, gcut,  nstp, sstp, st, nst, ngm )
 
      CALL fft_type_set( dfft, nst, smap%ub, smap%lb, smap%idx, &
-          smap%ist(:,1), smap%ist(:,2), nstp, nstpw, sstp, sstpw, st, stw, nmany_cpu )
+          smap%ist(:,1), smap%ist(:,2), nstp, nstpw, sstp, sstpw, st, stw, nmany )
 
      dfft%ngw = dfft%nwl( dfft%mype + 1 )
      dfft%ngm = dfft%ngl( dfft%mype + 1 )

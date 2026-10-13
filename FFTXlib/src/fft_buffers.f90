@@ -45,12 +45,10 @@ CONTAINS
       !
       ALLOCATE(dev_space_fftparallel(current_size), STAT=info)
       IF ( info /= 0 ) CALL fftx_error__( ' fft_buffers ', ' Allocation failed ', 1 )
-#if defined(__GPU_MPI)
       ALLOCATE(pin_space_scatter_in (current_size), STAT=info)
       IF ( info /= 0 ) CALL fftx_error__( ' fft_buffers ', ' Allocation failed ', 2 )
       ALLOCATE(pin_space_scatter_out(current_size), STAT=info)
       IF ( info /= 0 ) CALL fftx_error__( ' fft_buffers ', ' Allocation failed ', 3 )
-#endif
       !
       ! Slab decomposition implements double buffering
       IF ( (.not. desc%use_pencil_decomposition ) ) THEN
@@ -59,10 +57,8 @@ CONTAINS
         !
         ALLOCATE(dev_space_scatter_dblbuffer(current_size), STAT=info)
         IF ( info /= 0 ) CALL fftx_error__( ' fft_buffers ', ' Allocation failed ', 4 )
-#if defined(__GPU_MPI)
         ALLOCATE(pin_space_scatter_dblbuffer(current_size), STAT=info)
         IF ( info /= 0 ) CALL fftx_error__( ' fft_buffers ', ' Allocation failed ', 5 )
-#endif
       END IF
     END IF
     !
