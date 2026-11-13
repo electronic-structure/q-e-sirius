@@ -624,7 +624,7 @@ SUBROUTINE setup()
        'using ibrav=0 with symmetry is DISCOURAGED, use correct ibrav instead')
   !
   IF ( berry_grid ) THEN
-     CALL kp_strings( nppstr, gdir, nsym, s, t_rev, ft, bg, npk, &
+     CALL kp_strings( nppstr, gdir, nsym, time_reversal, s, t_rev, ft, bg, npk, &
                       k1, k2, k3, nk1, nk2, nk3, nkstot, xk, wk )
   END IF
   !

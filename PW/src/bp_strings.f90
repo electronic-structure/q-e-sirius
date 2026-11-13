@@ -5,7 +5,7 @@
 ! in the root directory of the present distribution,
 ! or http://www.gnu.org/copyleft/gpl.txt .
 !
-SUBROUTINE kp_strings( nppstr, gdir, nsym, s, t_rev, ft, bg, npk, &
+SUBROUTINE kp_strings( nppstr, gdir, nsym, time_reversal, s, t_rev, ft, bg, npk, &
                         k1,k2,k3, nk1,nk2,nk3, nks, xk, wk )
    !! * Generate a k-point grid in the two dimensions other than gdir;
    !! * generate a string of k-points for every k-point in the 2D grid.
@@ -28,6 +28,7 @@ SUBROUTINE kp_strings( nppstr, gdir, nsym, s, t_rev, ft, bg, npk, &
    INTEGER , INTENT(IN) :: s(3,3,48)
    INTEGER , INTENT(IN) :: t_rev(48)
    REAL(DP), INTENT(IN) :: ft(3,48)
+   LOGICAL , INTENT(IN) :: time_reversal
    REAL(DP) , INTENT(IN) :: bg(3,3)
 
 !  --- Output arguments ---
@@ -42,7 +43,7 @@ SUBROUTINE kp_strings( nppstr, gdir, nsym, s, t_rev, ft, bg, npk, &
    INTEGER :: isym, i, j, nrot, nk(3), idir(3), s_berry(3,3,48)
    INTEGER :: t_rev_berry(48) = 0
    LOGICAL :: compatible
-   LOGICAL :: time_reversal = .TRUE., skip_equivalence=.FALSE.
+   LOGICAL :: skip_equivalence=.FALSE.
    REAL(DP), PARAMETER :: eps=1.0d-5
    REAL(DP) :: shift(3), rotated_shift(3)
    REAL(DP) :: dk(3)
