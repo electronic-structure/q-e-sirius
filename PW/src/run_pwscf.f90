@@ -65,6 +65,9 @@ SUBROUTINE run_pwscf( exit_status )
   USE add_dmft_occ,         ONLY : dmft
   USE extffield,            ONLY : init_extffield, close_extffield
   USE input_parameters,     ONLY : nextffield
+  USE plugin_flags,         ONLY : use_pw2casino
+  USE uspp,                 ONLY : okvan
+  USE paw_variables,        ONLY : okpaw
   !
   USE device_fbuff_m,             ONLY : dev_buf
   !
@@ -141,6 +144,11 @@ SUBROUTINE run_pwscf( exit_status )
   CALL check_stop_init()
   !
   CALL setup()
+  !
+  ! ... CASINO cannot use the orbitals of ultrasoft or PAW pseudopotentials
+  !
+  IF ( use_pw2casino .AND. ( okvan .OR. okpaw ) ) CALL errore( 'run_pwscf', &
+     'pw2casino: CASINO needs norm-conserving pseudopotentials, not USPP/PAW', 1 )
   !
   CALL qmmm_update_positions()
   !
