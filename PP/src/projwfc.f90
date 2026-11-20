@@ -16,10 +16,9 @@ PROGRAM do_projwfc
   ! See files INPUT_PROJWFC.* in Doc/ directory for usage
   ! IMPORTANT: since v.5 namelist name is &projwfc and no longer &inputpp
   !
-  USE parameters, ONLY : npk
   USE constants,  ONLY : rytoev
   USE kinds,      ONLY : DP
-  USE klist,      ONLY : nks, nkstot, xk, degauss, ngauss, lgauss, ltetra
+  USE klist,      ONLY : npk, nks, nkstot, xk, degauss, ngauss, lgauss, ltetra
   USE io_files,   ONLY : prefix, tmp_dir
   USE noncollin_module, ONLY : noncolin, lforcet
   USE io_global,  ONLY : stdout, ionode, ionode_id

@@ -25,7 +25,6 @@ PROGRAM do_bands
   USE io_global, ONLY : ionode, ionode_id, stdout
   USE mp,        ONLY : mp_bcast
   USE mp_images, ONLY : intra_image_comm
-  USE parameters,ONLY : npk
   !
   IMPLICIT NONE
   !
@@ -59,7 +58,7 @@ PROGRAM do_bands
   lp=.false.
   filp='p_avg.dat'
   firstk=0
-  lastk=npk
+  lastk =0
   spin_component = 1
   !
   ios = 0
@@ -109,6 +108,8 @@ PROGRAM do_bands
   !   Now allocate space for pwscf variables, read and check them.
   !
   CALL read_file()
+  !
+  IF (lastk == 0) lastk = nkstot
   !
   IF (gamma_only) CALL errore('bands','gamma_only case not implemented',1)
   IF (two_fermi_energies.or.i_cons /= 0) &

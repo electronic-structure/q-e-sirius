@@ -13,8 +13,6 @@ MODULE parameters
   IMPLICIT NONE
   SAVE
 
-  INTEGER, PARAMETER :: npk = 40000
-  !! max number of k-points
   INTEGER, PARAMETER :: ntypx = 10
   !! max number of different types of atom
   INTEGER, PARAMETER :: nsx = ntypx

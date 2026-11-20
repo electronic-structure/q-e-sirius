@@ -23,13 +23,12 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   ! ... Misc. data needed for running the non-scf calculation
   !
   USE kinds,              ONLY : DP
-  USE parameters,         ONLY : npk
   USE constants,          ONLY : pi, degspin
   USE cell_base,          ONLY : at, bg, tpiba
   USE ions_base,          ONLY : nat
   USE force_mod,          ONLY : force
   USE klist,              ONLY : xk, wk, nks, degauss, lgauss, &
-                                 ltetra, nkstot, qnorm
+                                 npk, ltetra, nkstot, qnorm
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk
   USE symm_base,          ONLY : s, t_rev, nrot, nsym, time_reversal
   USE wvfct,              ONLY : nbnd, nbndx
@@ -57,6 +56,8 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   !!   (read from xml). The k points may or may not have symmetry.
   !! - If newgrid is .TRUE., create a full BZ using nk1, ... in start_k.
   !
+  REAL (DP), ALLOCATABLE :: xk_save(:,:), wk_save(:)
+  INTEGER, ALLOCATABLE :: isk_save(:)
   LOGICAL  :: skip_equivalence
   !
   IF ( .NOT. ALLOCATED( force ) ) ALLOCATE( force( 3, nat ) )
@@ -75,7 +76,7 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
      david = -1  ! direct diagonalization, nbndx not used
   ELSE
      call errore('setup_nscf','erroneous value for diagonalization method. &
-                               Should be isolve=0 (david) or 1 (cg) or 5 (direct)',1)
+                & Should be isolve=0 (david) or 1 (cg) or 5 (direct)',1)
   END IF
   nbndx = david*nbnd
   max_cg_iter=20
@@ -83,6 +84,29 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   CALL set_para_diag( nbnd, use_para_diag )
   !
   ! ... Symmetry and k-point section
+  !
+  ! ... Since we may need to enlarge the k-point grid, we save what was read
+  ! ... from the data file (not sure it is needed), deallocate and reallocate
+  !
+  ALLOCATE( xk_save,MOLD=xk)
+  ALLOCATE( wk_save,MOLD=wk)
+  ALLOCATE(isk_save,MOLD=isk)
+  xk_save = xk
+  wk_save = wk
+  isk_save= isk
+  DEALLOCATE(wk)
+  DEALLOCATE(xk)
+  DEALLOCATE(isk)
+  ! ... allow for k+q and for symmetry reduction - quite overestimated
+  nkstot = SIZE(wk_save)
+  npk = nkstot*2*nrot
+  ALLOCATE( xk(3,npk), wk(npk), isk(npk) )
+  xk (:,1:nkstot) = xk_save(:,1:nkstot)
+  wk (1:nkstot) = wk_save(1:nkstot)
+  isk(1:nkstot) =isk_save(1:nkstot)
+  DEALLOCATE(isk_save)
+  DEALLOCATE( wk_save)
+  DEALLOCATE( xk_save)
   !
   ! ... smallg_q flags in symmetry operations of the crystal
   ! ... that are not symmetry operations of the small group of q
@@ -107,7 +131,7 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
      ! In the case of electron-phonon matrix element with wannier functions
      ! (and possibly in other cases as well) the k-points should not be reduced
      !
-     skip_equivalence = dont_use_ibz  ! If true, skip removal of symmetry-equivalent k ponints
+     skip_equivalence = dont_use_ibz  ! If true, skip removal of symmetry-equivalent k points
      CALL kpoint_grid ( nrot, time_reversal, skip_equivalence, s, t_rev, &
                       bg, nk1*nk2*nk3, k1,k2,k3, nk1,nk2,nk3, nkstot, xk, wk)
   endif

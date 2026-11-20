@@ -226,7 +226,6 @@ MODULE control_ph
   !! The variables controlling the phonon run.
   !
   USE kinds, ONLY :  DP
-  USE parameters, ONLY: npk
   !
   SAVE
   !

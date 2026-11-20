@@ -166,7 +166,7 @@ SUBROUTINE read_file_new ( needwf )
   USE io_global,      ONLY : stdout
   USE io_files,       ONLY : nwordwfc, iunwfc, wfc_dir, tmp_dir, restart_dir
   USE gvecw,          ONLY : gcutw
-  USE klist,          ONLY : nkstot, nks, xk, wk
+  USE klist,          ONLY : nkstot, nks, xk, wk, npk
   USE lsda_mod,       ONLY : isk
   USE wvfct,          ONLY : nbnd, et, wg
   USE pw_restart_new, ONLY : read_xml_file
@@ -188,6 +188,10 @@ SUBROUTINE read_file_new ( needwf )
   ! ... charge density / potential / ... , but not KS orbitals
   !
   CALL post_xml_init ( )
+  !
+  ! ... npk is the actual size of k-point arrays, for checking purposes
+  !
+  npk = SIZE(wk)
   !
   IF ( needwf ) THEN
      IF ( .NOT. wfc_is_collected ) WRITE( stdout, '(5x,A)') &

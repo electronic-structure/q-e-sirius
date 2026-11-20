@@ -671,14 +671,17 @@ CONTAINS
       ! IMPORTANT: In LSDA case, converts to PWSCF logic for k-points
       ! ALSO NOTE: "wg" and "et" are allocated here if not allocated on input;
       !            if allocated on input, "et" must be an ACC variable
+      !            "isk", "wk", "xk" are also allocated here
       !
       USE qes_types_module, ONLY : band_structure_type
       !
       IMPLICIT NONE
       TYPE ( band_structure_type)         :: band_struct_obj
       LOGICAL, INTENT(out) :: lsda
-      INTEGER, INTENT(out) :: nkstot, nbnd, nbnd_up, nbnd_dw, isk(:)
-      REAL(dp), INTENT(out):: nelec, ef, ef_up, ef_dw, xk(:,:), wk(:)
+      INTEGER, INTENT(out) :: nkstot, nbnd, nbnd_up, nbnd_dw
+      INTEGER, INTENT(inout), ALLOCATABLE :: isk(:)
+      REAL(dp), INTENT(out):: nelec, ef, ef_up, ef_dw
+      REAL(dp), INTENT(inout), ALLOCATABLE :: xk(:,:), wk(:)
       REAL(dp), INTENT(inout), ALLOCATABLE ::  wg(:,:), et(:,:)
       !
       LOGICAL :: two_fermi_energies
@@ -721,7 +724,8 @@ CONTAINS
             nbnd_dw = band_struct_obj%ks_energies(ik)%eigenvalues%size/2
          END IF
          !
-         nkstot = nkstot * 2 
+         nkstot = nkstot * 2
+         ALLOCATE ( isk(nkstot) )
          isk(1:nkstot/2) = 1
          isk(nkstot/2+1:nkstot) = 2
       ELSE
@@ -732,6 +736,7 @@ CONTAINS
          END IF  
          nbnd_up = nbnd
          nbnd_dw = nbnd
+         ALLOCATE ( isk(nkstot) )
          isk(1:nkstot)   = 1 
       END IF
       !
@@ -744,6 +749,8 @@ CONTAINS
          !$acc enter data create (et)
       ENDIF
       IF ( .NOT. ALLOCATED(wg) ) ALLOCATE( wg(nbnd_,nkstot) )
+      IF ( .NOT. ALLOCATED(xk) ) ALLOCATE( xk(3,nkstot) )
+      IF ( .NOT. ALLOCATED(wk) ) ALLOCATE( wk(nkstot) )
       !
       DO ik =1, band_struct_obj%ndim_ks_energies
          IF ( band_struct_obj%lsda) THEN

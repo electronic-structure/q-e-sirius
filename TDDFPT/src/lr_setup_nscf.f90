@@ -21,13 +21,12 @@ SUBROUTINE lr_setup_nscf ()
   USE kinds,              ONLY : DP
   USE lr_variables,       ONLY : magnons
   USE constants,          ONLY : eps8
-  USE parameters,         ONLY : npk
   USE constants,          ONLY : pi, degspin
   USE cell_base,          ONLY : at, bg, alat, tpiba, tpiba2, ibrav, omega
   USE ions_base,          ONLY : nat, tau, ityp, zv
   USE force_mod,          ONLY : force
   USE klist,              ONLY : xk, wk, nks, nelec, degauss, lgauss, &
-                                 nkstot, qnorm
+                                 npk, nkstot, qnorm
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk
   USE symm_base,          ONLY : s, t_rev, nrot, nsym, time_reversal
   USE wvfct,              ONLY : nbnd, nbndx

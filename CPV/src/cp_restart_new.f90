@@ -664,7 +664,8 @@ MODULE cp_restart_new
       INTEGER               :: ibrav_
       CHARACTER(LEN=6)      :: atm_(ntypx)
       INTEGER               :: nat_, nsp_, na_
-      INTEGER               :: nk_, isk_(2), nt_, natomwfc
+      INTEGER               :: nk_, nt_, natomwfc
+      INTEGER, ALLOCATABLE  :: isk_(:)
       LOGICAL               :: gamma_only_ , lsda_
       REAL(DP)              :: alat_, a1_(3), a2_(3), a3_(3)
       REAL(DP)              :: zv_ 

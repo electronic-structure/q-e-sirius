@@ -738,12 +738,11 @@ SUBROUTINE elphsum()
   USE ions_base,   ONLY : nat, ityp, tau
   USE cell_base,   ONLY : at, bg
   USE lsda_mod,    ONLY: isk, nspin
-  USE klist,       ONLY: nks, nkstot, xk, wk, nelec
+  USE klist,       ONLY: npk, nks, nkstot, xk, wk, nelec
   USE start_k,     ONLY: nk1, nk2, nk3
   USE symm_base,   ONLY: s, irt, nsym, invs, t_rev
   USE noncollin_module, ONLY: nspin_lsda, nspin_mag
   USE wvfct,       ONLY: nbnd, et
-  USE parameters,  ONLY : npk
   USE el_phon,     ONLY : el_ph_mat, done_elph, el_ph_nsigma, el_ph_ngauss, &
                           el_ph_sigma
   USE modes,       ONLY : u, nirr
