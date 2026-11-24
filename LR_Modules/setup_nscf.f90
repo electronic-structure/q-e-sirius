@@ -86,14 +86,17 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   IF ( ALLOCATED( xk) ) DEALLOCATE( xk)
   IF ( ALLOCATED( wk) ) DEALLOCATE( wk)
   IF ( ALLOCATED(isk) ) DEALLOCATE(isk)
+  ! tentative upper bounds for number of k-points
   IF ( nks_start > 0 .AND. .NOT. newgrid ) THEN
-     npk = nks_start*nrot        ! bound after irreducible_BZ
+     npk = nks_start*nrot
   ELSE
-     npk = nk1*nk2*nk3
+     npk = 2*nk1*nk2*nk3
+     ! factor 2 because low symmetry with automatic shifted grids may
+     ! yield more k- and k+q points than expected maximum nk1*nk2*nk3
   END IF
-  npk = 2*npk                         ! k+q
-  IF (noncolin.AND.domag) npk = 2*npk ! set_kplusq_nc needs 4*nks
-  IF (lsda) npk = 2*npk
+  npk = 2*npk ! factor 2 accounts for k and k+q (not needed for q=0) ...
+  IF (noncolin.AND.domag) npk = 2*npk ! ... another one in set_kplusq_nc
+  IF (lsda) npk = 2*npk ! factor 2 accounts for up and down spin
   ALLOCATE( xk(3,npk), wk(npk), isk(npk) )
   isk(:) = 1
   !
