@@ -56,8 +56,6 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   !!   (read from xml). The k points may or may not have symmetry.
   !! - If newgrid is .TRUE., create a full BZ using nk1, ... in start_k.
   !
-  REAL (DP), ALLOCATABLE :: xk_save(:,:), wk_save(:)
-  INTEGER, ALLOCATABLE :: isk_save(:)
   LOGICAL  :: skip_equivalence
   !
   IF ( .NOT. ALLOCATED( force ) ) ALLOCATE( force( 3, nat ) )
@@ -85,28 +83,19 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   !
   ! ... Symmetry and k-point section
   !
-  ! ... Since we may need to enlarge the k-point grid, we save what was read
-  ! ... from the data file (not sure it is needed), deallocate and reallocate
-  !
-  ALLOCATE( xk_save,MOLD=xk)
-  ALLOCATE( wk_save,MOLD=wk)
-  ALLOCATE(isk_save,MOLD=isk)
-  xk_save = xk
-  wk_save = wk
-  isk_save= isk
-  DEALLOCATE(wk)
-  DEALLOCATE(xk)
-  DEALLOCATE(isk)
-  ! ... allow for k+q and for symmetry reduction - quite overestimated
-  nkstot = SIZE(wk_save)
-  npk = nkstot*2*nrot
+  IF ( ALLOCATED( xk) ) DEALLOCATE( xk)
+  IF ( ALLOCATED( wk) ) DEALLOCATE( wk)
+  IF ( ALLOCATED(isk) ) DEALLOCATE(isk)
+  IF ( nks_start > 0 .AND. .NOT. newgrid ) THEN
+     npk = nks_start*nrot        ! bound after irreducible_BZ
+  ELSE
+     npk = nk1*nk2*nk3
+  END IF
+  npk = 2*npk                         ! k+q
+  IF (noncolin.AND.domag) npk = 2*npk ! set_kplusq_nc needs 4*nks
+  IF (lsda) npk = 2*npk
   ALLOCATE( xk(3,npk), wk(npk), isk(npk) )
-  xk (:,1:nkstot) = xk_save(:,1:nkstot)
-  wk (1:nkstot) = wk_save(1:nkstot)
-  isk(1:nkstot) =isk_save(1:nkstot)
-  DEALLOCATE(isk_save)
-  DEALLOCATE( wk_save)
-  DEALLOCATE( xk_save)
+  isk(:) = 1
   !
   ! ... smallg_q flags in symmetry operations of the crystal
   ! ... that are not symmetry operations of the small group of q
