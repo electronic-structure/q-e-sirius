@@ -992,10 +992,12 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      !$acc end kernels
      !
      !
-     ! start second loop over bands
-        
-     #if defined __BATCH
-     incr = dfftt%batchsize 
+     ! start second loop over bands 
+     #if defined(__CUDA)
+     incr = dfftt%batchsize
+     #else 
+     incr=1
+     #endif 
      ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
             &  vhart_b(nnr_*incr))
      !$acc data create (pseudo_dens_c_b, psitemp_b, &
@@ -1080,63 +1082,6 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      !$acc end data
      DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
      ! 
-     #else
-     DO ibnd2=1,ibnd-1,1  
-        !
-        ! calculate vhart for couples ibnd,ibnd2 and ibnd+1,ibnd2
-        !
-        !$acc kernels
-        vhart(:,:) = (0.d0,0.d0)
-        pseudo_dens_c(:) = (0.d0,0.d0)
-        !$acc end kernels
-        !
-        ! The following code is to check if the value of ibnd2 is even or odd
-        ! and therefore whether the REAL or IMAGINARY part of red_revc0 is to be
-        ! used. This is because red_revc0 is stored using gamma_tricks.
-        !
-        IF (MOD(ibnd2,2)==1) THEN
-           !$acc kernels
-           pseudo_dens_c(1:nnr_) = CMPLX( w1*DBLE(red_revc0(1:nnr_,ibnd,1)) *&
-                & DBLE(red_revc0(1:nnr_,ibnd2,1)), &
-                & w2*AIMAG(red_revc0(1:nnr_,ibnd, 1)) *&
-                & DBLE(red_revc0(1:nnr_,ibnd2,1)), kind=DP )
-           !$acc end kernels
-        ELSE
-           !$acc kernels
-           pseudo_dens_c(1:nnr_) = CMPLX( w1*DBLE(red_revc0(1:nnr_,ibnd,1)) *&
-                &AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
-                &w2*AIMAG(red_revc0(1:nnr_,ibnd,1)) *&
-                &AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
-           !$acc end kernels 
-        ENDIF
-        !
-        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
-        !
-        ! Finally return the interaction psi_int for terms:
-        ! ibnd,   ibnd,   ibnd2
-        ! ibnd+1, ibnd+1, ibnd2
-        ! ibnd2,  ibnd2,  ibnd
-        ! ibnd2,  ibnd2,  ibnd+1
-        !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & + DBLE(vhart(1:nnr_, 1)) * DBLE(psi(1:nnr_)) &
-             & + AIMAG(vhart(1:nnr_,1)) * AIMAG(psi(1:nnr_))
-        !$acc end  kernels
-        !  
-        CALL wave_g2r(orbital(1:npw_, ibnd2:ibnd2),psitemp,dfftt,howmany_set=hm_wave)
-        !
-        !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd) = psi_int(1:nnr_,ibnd) &
-             & + DBLE(vhart(1:nnr_, 1)) * DBLE(psitemp(1:nnr_))
-        !
-        psi_int(1:nnr_,ibnd+1) = psi_int(1:nnr_,ibnd+1) &
-             & + AIMAG(vhart(1:nnr_, 1)) * DBLE(psitemp(1:nnr_))
-        !$acc end kernels
-        !
-     ENDDO 
-     #endif
   ELSE
      !
      ! calculate vhart for couple ibnd,ibnd 
@@ -1324,10 +1269,13 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   psi_int = 0.d0
   !$acc end kernels
   !
+  ! 
   !
-  #if defined __BATCH2
-  !
+  #if defined(__CUDA)
   incr = dfftt%batchsize
+  #else 
+  incr=1
+  #endif 
   ! These allocations should not be in a frequently called loop
   ! such as this one, but the impact on the runtime seems to be 
   ! negligible. In the future it would be better to move them 
@@ -1392,50 +1340,6 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   ENDDO
   !$acc end data
   DEALLOCATE(pseudo_dens_c_b, vhart_b)
-  #else
-  DO ibnd2=1,nbnd,1
-     !
-     ! Set up the pseudo density for this Hartree like interaction.
-     !
-     !$acc kernels
-     vhart(:,:) = (0.d0,0.d0)
-     pseudo_dens_c(:) = (0.d0,0.d0)
-     !$acc end kernels
-     !
-     ! The following code is to check if the value of ibnd2 is even or odd
-     ! and therefore whether the REAL or IMAGINARY part of red_revc0 is to be
-     ! used. This is because red_revc0 is stored using gamma_tricks.
-     !
-     IF (MOD(ibnd2,2)==1) THEN
-        !$acc kernels     
-        pseudo_dens_c(1:nnr_) = CMPLX( &
-             & w1*DBLE(psi(1:nnr_))*DBLE(red_revc0(1:nnr_,ibnd2,1)),&
-             & w2*AIMAG(psi(1:nnr_))*DBLE(red_revc0(1:nnr_,ibnd2,1)), kind=DP )
-        !$acc end kernels
-        !
-     ELSE
-        !$acc kernels
-        pseudo_dens_c(1:nnr_) = CMPLX( &
-             & w1*DBLE(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
-             & w2*AIMAG(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
-        !$acc end kernels
-     END IF     
-        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
-        !
-        !
-        ! Finally return the interaction
-        !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-        !
-        !$acc end kernels
-     !
-     !
-  ENDDO
-  !
-  #endif
   !
   !$acc end data 
   ! 
