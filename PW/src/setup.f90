@@ -547,6 +547,8 @@ SUBROUTINE setup()
      npk = nks_start*nrot
   END IF
   IF (lsda) npk=2*npk
+  IF ( ALLOCATED( xk ) ) DEALLOCATE(xk)
+  IF ( ALLOCATED( wk ) ) DEALLOCATE(wk)
   ALLOCATE( xk(3,npk), wk(npk) )
   !
   ! ... Automatic generation of k-points (if required)
@@ -673,6 +675,7 @@ SUBROUTINE setup()
      !
   END IF
   !
+  IF ( ALLOCATED (isk) ) DEALLOCATE(isk)
   IF ( lsda ) THEN
      !
      ! ... LSDA case: two different spin polarizations,

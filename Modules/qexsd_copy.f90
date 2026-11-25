@@ -669,9 +669,9 @@ CONTAINS
       !------------------------------------------------------------------------
       !
       ! IMPORTANT: In LSDA case, converts to PWSCF logic for k-points
-      ! ALSO NOTE: "wg" and "et" are allocated here if not allocated on input;
+      ! ALSO NOTE: if not allocated on input, the following variables
+      !            are allocated here:; wg, et, isk, wk, xk
       !            if allocated on input, "et" must be an ACC variable
-      !            "isk", "wk", "xk" are also allocated here
       !
       USE qes_types_module, ONLY : band_structure_type
       !
@@ -725,7 +725,7 @@ CONTAINS
          END IF
          !
          nkstot = nkstot * 2
-         ALLOCATE ( isk(nkstot) )
+         IF ( .NOT.ALLOCATED(isk) ) ALLOCATE ( isk(nkstot) )
          isk(1:nkstot/2) = 1
          isk(nkstot/2+1:nkstot) = 2
       ELSE
@@ -736,7 +736,7 @@ CONTAINS
          END IF  
          nbnd_up = nbnd
          nbnd_dw = nbnd
-         ALLOCATE ( isk(nkstot) )
+         IF ( .NOT.ALLOCATED(isk) ) ALLOCATE ( isk(nkstot) )
          isk(1:nkstot)   = 1 
       END IF
       !
