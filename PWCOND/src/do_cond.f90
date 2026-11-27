@@ -145,8 +145,6 @@ SUBROUTINE do_cond(done)
         ENDDO
 300     CALL errore ('do_cond','2D k-point',ABS(ios))
      ELSE
-        ALLOCATE( xyk(2,npk) )
-        ALLOCATE( wkpt(npk) )
         READ(5, *, err=350, iostat=ios) nk1ts, nk2ts, k1ts, k2ts
 350     CALL errore ('do_cond','2D k-point size or shift',ABS(ios))
      ENDIF
@@ -253,9 +251,6 @@ SUBROUTINE do_cond(done)
      IF (nkpts>0) THEN
         ALLOCATE( xyk(2,nkpts) )
         ALLOCATE( wkpt(nkpts) )
-     ELSE
-        ALLOCATE( xyk(2,npk) )
-        ALLOCATE( wkpt(npk) )
      ENDIF
      ALLOCATE( earr(nenergy) )
      ALLOCATE( tran_tot(nenergy) )
@@ -374,8 +369,13 @@ IF (lwrite_cond) then
 endif
 
 IF (nkpts==0) THEN
+   ALLOCATE( xyk(2,nk1ts*nk2ts) )
+   ALLOCATE( wkpt(nk1ts*nk2ts) )
    time_reversal = .NOT. (noncolin .AND. domag)
    IF (ionode) THEN
+      ! FIXME: npk here is the dimension of k-point array xk read from data
+      ! It may or may not be sufficient for the 2D k-point grid used here
+      ! It should be wiser to use a temporary array dimensioned (3,nk1ts*nk2ts)
       CALL kpoint_grid( nsym, time_reversal, skip_equivalence, s, t_rev, bg, &
                         npk, k1ts, k2ts, 0, nk1ts, nk2ts, 1, nkpts, xk, wkpt )
       call cryst_to_cart(nkpts,xk,at,-1)
