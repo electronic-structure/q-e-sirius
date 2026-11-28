@@ -14,7 +14,6 @@ subroutine kcw_setup_ham
   !
   !
   USE kinds,             ONLY : DP
-  USE ions_base,         ONLY : nat, ityp
   USE io_files,          ONLY : tmp_dir, restart_dir
   USE scf,               ONLY : v, vrs, vltot,  kedtau
   USE fft_base,          ONLY : dfftp, dffts
@@ -22,11 +21,9 @@ subroutine kcw_setup_ham
   USE gvecs,             ONLY : doublegrid, ngms
   USE gvect,             ONLY : ig_l2g
   USE uspp_init,         ONLY : init_us_2
-  USE noncollin_module,  ONLY : domag, noncolin, m_loc, angle1, angle2, ux, nspin_mag, npol
+  USE noncollin_module,  ONLY : nspin_mag, npol
   USE wvfct,             ONLY : nbnd
   USE uspp,              ONLY : nkb, vkb
-  !USE funct,             ONLY : dft_is_gradient
-  USE xc_lib,            ONLY : xclib_dft_is
   !
   USE units_lr,          ONLY : iuwfc
   USE wvfct,             ONLY : npwx, current_k, npw
@@ -53,7 +50,7 @@ subroutine kcw_setup_ham
   !
   USE io_kcw,            ONLY : read_rhowann, read_rhowann_g
   USE pw_restart_new,    ONLY : read_collected_wfc
-  USE lsda_mod,          ONLY : lsda, isk, nspin, current_spin, starting_magnetization
+  USE lsda_mod,          ONLY : lsda, isk, nspin, current_spin
   !
   USE coulomb,           ONLY : setup_coulomb
   !
@@ -67,7 +64,7 @@ subroutine kcw_setup_ham
   !
   implicit none
 
-  integer :: na, i, ip
+  integer :: i, ip
   ! counters
   !
   INTEGER   :: lrwfc, lrrho, iun_qlist
@@ -97,25 +94,6 @@ subroutine kcw_setup_ham
   ! 1) Computes the total local potential (external+scf) on the smooth grid
   !
   CALL set_vrs (vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin_mag, doublegrid)
-  !
-  !  3) If necessary calculate the local magnetization. This information is
-  !      needed in find_sym
-  !
-  IF (.not.ALLOCATED(m_loc)) ALLOCATE( m_loc( 3, nat ) )
-  IF (noncolin.and.domag) THEN
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     ux=0.0_DP
-     !if (dft_is_gradient()) call compute_ux(m_loc,ux,nat)
-     IF ( xclib_dft_is('gradient') ) CALL compute_ux(m_loc,ux,nat)
-  ENDIF
   !
   ! 5) Computes the number of occupied bands for each k point
   !

@@ -11,7 +11,6 @@ subroutine deallocate_phq
 !----------------------------------------------------------------
   !! Deallocates the variables allocated by \(\texttt{allocate_phq}\).
   !
-  USE noncollin_module, ONLY : m_loc
   USE becmod,           ONLY: becp, deallocate_bec_type_acc, &
                               deallocate_bec_type
   USE wavefunctions,    ONLY: evc
@@ -143,7 +142,6 @@ subroutine deallocate_phq
 
   if(allocated(el_ph_mat)) deallocate (el_ph_mat)
   if(allocated(el_ph_mat_nc_mag)) deallocate (el_ph_mat_nc_mag)
-  if(allocated(m_loc))     deallocate(m_loc)
 
   if(allocated(drc)) deallocate(drc)
 

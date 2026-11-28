@@ -14,17 +14,15 @@ subroutine kcw_setup_screen
   !
   !
   USE kinds,             ONLY : DP
-  USE ions_base,         ONLY : nat, ityp
   USE io_files,          ONLY : tmp_dir
-  USE lsda_mod,          ONLY : nspin, starting_magnetization
+  USE lsda_mod,          ONLY : nspin
   USE scf,               ONLY : v, vrs, vltot,  kedtau
   USE fft_base,          ONLY : dfftp, dffts
-  USE noncollin_module,  ONLY : domag, noncolin, m_loc, angle1, angle2, ux, nspin_mag, npol
+  USE noncollin_module,  ONLY : nspin_mag, npol
   USE fft_interfaces,    ONLY : invfft
   USE gvecs,             ONLY : doublegrid, ngms
   USE gvect,             ONLY : ig_l2g
   USE wvfct,             ONLY : nbnd
-  USE xc_lib,            ONLY : xclib_dft_is
   !
   USE units_lr,          ONLY : iuwfc
   USE wvfct,             ONLY : npwx
@@ -50,7 +48,7 @@ subroutine kcw_setup_screen
   !
   IMPLICIT NONE
   !
-  INTEGER :: na, i, ip
+  INTEGER :: i, ip
   ! counters
   !
   INTEGER   :: lrwfc, lrrho, iun_qlist
@@ -78,25 +76,6 @@ subroutine kcw_setup_screen
   ! 1) Computes the total local potential (external+scf) on the smooth grid
   !
   CALL set_vrs (vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin_mag, doublegrid)
-  !
-  !  3) If necessary calculate the local magnetization. This information is
-  !      needed in find_sym
-  !
-  IF (.not.ALLOCATED(m_loc)) ALLOCATE( m_loc( 3, nat ) )
-  !
-  IF (noncolin.and.domag) THEN
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     ux=0.0_DP
-     IF ( xclib_dft_is('gradient') ) CALL compute_ux(m_loc,ux,nat)
-  ENDIF
   !
   ! 5) Computes the number of occupied bands for each k point
   !
