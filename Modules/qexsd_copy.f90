@@ -112,17 +112,22 @@ CONTAINS
        IF ( PRESENT (psfile) ) THEN
           psfile(isp) = TRIM ( atomic_species%species(isp)%pseudo_file%pseudoPath ) 
        END IF
+       ! the xml stores each of these only if some species has a nonzero value:
+       ! initialize to 0 for species which does not have records in xml
        IF ( PRESENT (starting_magnetization) ) THEN
+          starting_magnetization(isp) = 0.0_dp
           IF ( atomic_species%species(isp)%starting_magnetization_ispresent) THEN
              starting_magnetization(isp) = atomic_species%species(isp)%starting_magnetization
           END IF
        END IF
        IF ( PRESENT (angle1) ) THEN
+          angle1(isp) = 0.0_dp
           IF ( atomic_species%species(isp)%spin_teta_ispresent ) THEN 
              angle1(isp) =  atomic_species%species(isp)%spin_teta 
           END IF
        END IF
        IF ( PRESENT (angle2) ) THEN
+          angle2(isp) = 0.0_dp
           IF ( atomic_species%species(isp)%spin_phi_ispresent ) THEN
              angle2(isp) = atomic_species%species(isp)%spin_phi
           END IF

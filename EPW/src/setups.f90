@@ -71,8 +71,10 @@
   !      needed in sgama
   !
   IF (noncolin .AND. domag) THEN
-    ALLOCATE(m_loc(3, nat), STAT = ierr)
-    IF (ierr /= 0) CALL errore('setups', 'Error allocating m_loc', 1)
+    IF (.NOT. ALLOCATED(m_loc)) THEN
+      ALLOCATE(m_loc(3, nat), STAT = ierr)
+      IF (ierr /= 0) CALL errore('setups', 'Error allocating m_loc', 1)
+    ENDIF
     DO na = 1, nat
       m_loc(1, na) = starting_magnetization(ityp(na)) * SIN(angle1(ityp(na))) * COS(angle2(ityp(na)))
       m_loc(2, na) = starting_magnetization(ityp(na)) * SIN(angle1(ityp(na))) * SIN(angle2(ityp(na)))

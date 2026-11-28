@@ -414,6 +414,11 @@ SUBROUTINE post_xml_init (  )
      !ts_vdw = .false.
   END IF
   !
+  ! ... noncollinear GGA: the quantization axis used by v_of_rho, here and in
+  ! ... any later potential (e.g. the band structure run of ph.x), as in setup
+  !
+  IF ( noncolin ) CALL set_m_loc_and_ux_nc( )
+  !
   CALL v_of_rho( rho, rho_core, rhog_core, tau_core, &
        ehart, etxc, vtxc, eth, etotefield, charge, v )
   !

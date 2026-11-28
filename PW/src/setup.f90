@@ -80,7 +80,7 @@ SUBROUTINE setup()
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk, &
                                  starting_magnetization
   USE noncollin_module,   ONLY : noncolin, domag, npol, i_cons, m_loc, &
-                                 angle1, angle2, bfield, ux, nspin_lsda, &
+                                 bfield, nspin_lsda, &
                                  nspin_gga, nspin_mag, lspinorb, colin_mag
   USE qexsd_module,       ONLY : qexsd_readschema
   USE qexsd_copy,         ONLY : qexsd_copy_efermi
@@ -274,20 +274,7 @@ SUBROUTINE setup()
      if (gamma_only) call errore('setup', &
                                  'gamma_only and noncolin not allowed',1)
      !
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     !
-     !  initialize the quantization direction for gga
-     !
-     ux=0.0_DP
-     if (xclib_dft_is('gradient')) call compute_ux(m_loc,ux,nat)
+     CALL set_m_loc_and_ux_nc( )
      !
   ELSE
      !

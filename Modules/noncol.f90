@@ -93,7 +93,6 @@ MODULE noncollin_module
       !
       IF ( ALLOCATED( pointlist) )       DEALLOCATE( pointlist )
       IF ( ALLOCATED( factlist ) )       DEALLOCATE( factlist )
-      IF ( ALLOCATED( m_loc    ) )       DEALLOCATE( m_loc )
       !
     END SUBROUTINE deallocate_noncol
     !
