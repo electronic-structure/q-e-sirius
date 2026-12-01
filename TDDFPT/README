@@ -95,32 +95,9 @@ Examples : Examples and tests. Each example has its own seperate Makefile.
 
 RESTART in turbo_eels.x and turbo_magnon.x
 
-To use the restart functionality in turbo_eels.x and turbo_magnon.x, a modification to the FFT library 
-interface is currently required. Specifically, edit the file:
-
-￼
-q-e/FFTXlib/src/fft_scalar.FFTW3.f90
-
-and replace all occurrences of:
-
-FFTW_MEASURE
-
-with:
-￼
-FFTW_ESTIMATE
-
-After applying this change, recompile all the codes and run the calculation from scratch. 
-Under these conditions, the restart feature in turbo_eels.x and turbo_magnon.x will produce results identical 
-to those obtained from a single uninterrupted run.
-
-Before starting production calculations, you are strongly advised to verify that the restart works correctly 
-in your setup by performing a test run and comparing results with and without restart.
-
-Additional details about this issue are available here:
-https://gitlab.com/QEF/q-e/-/work_items/843
-
-This modification is not applied by default because FFTW_ESTIMATE generally leads to slower performance 
-compared to FFTW_MEASURE. Since the issue affects only the restart functionality in TDDFPT modules, 
-enforcing this change globally would unnecessarily degrade performance for other parts of the code.
-If a more efficient solution becomes available, contributions are welcome. In that case, please reopen 
-the issue linked above on GitLab and provide a description of the proposed improvement.
+On restart (restart = .true.), turbo_eels.x and turbo_magnon.x do not repeat the NSCF calculation at k and k+q:
+the bands written by the first run in outdir/tmp_eels (outdir/tmp_magnons for magnons) are read back.
+The Lanczos vectors saved for restart depend on the phases of these ground-state orbitals (and on their
+rotations inside degenerate subspaces).
+Therefore, do not remove the tmp_eels (tmp_magnons) directory between the runs. If the NSCF data are not
+found there, the NSCF calculation is repeated and a warning is printed.
