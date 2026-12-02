@@ -1,0 +1,8 @@
+Gamma phonons of a noncollinear magnetic metal (Fermi energy shift, nsolv = 2)
+ &inputph
+  prefix = 'fe_nc_mag',
+  outdir = '../../tempdir/',
+  fildyn = 'fe.dyn',
+  tr2_ph = 1.0d-12,
+ /
+0.0 0.0 0.0
