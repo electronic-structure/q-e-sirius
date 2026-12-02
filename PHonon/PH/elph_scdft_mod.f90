@@ -28,7 +28,6 @@ SUBROUTINE elph_scdft()
   !! expand that to whole BZ.
   !
   USE kinds, ONLY : dp
-  USE parameters,  ONLY : npk
   USE mp, ONLY : mp_sum
   USE mp_images, ONLY : nproc_image, intra_image_comm, me_image
   USE mp_pools, ONLY : npool, inter_pool_comm, my_pool_id, &
@@ -37,7 +36,7 @@ SUBROUTINE elph_scdft()
   USE cell_base, ONLY : at, bg
   USE ions_base, ONLY : nat
   USE symm_base, ONLY : s, irt
-  USE klist,  ONLY: nks, nkstot, xk
+  USE klist,  ONLY: npk, nks, nkstot, xk
   USE noncollin_module, ONLY: nspin_lsda
   USE start_k, ONLY: nk1, nk2, nk3
   USE wvfct, ONLY: nbnd, et

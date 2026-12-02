@@ -1,5 +1,5 @@
 !
-! Copyright (C) 2001-2022 Quantum ESPRESSO group
+! Copyright (C) 2001-2026 Quantum ESPRESSO Foundation
 ! This file is distributed under the terms of the
 ! GNU General Public License. See the file `License'
 ! in the root directory of the present distribution,
@@ -21,13 +21,12 @@ SUBROUTINE lr_setup_nscf ()
   USE kinds,              ONLY : DP
   USE lr_variables,       ONLY : magnons
   USE constants,          ONLY : eps8
-  USE parameters,         ONLY : npk
   USE constants,          ONLY : pi, degspin
   USE cell_base,          ONLY : at, bg, alat, tpiba, tpiba2, ibrav, omega
   USE ions_base,          ONLY : nat, tau, ityp, zv
   USE force_mod,          ONLY : force
   USE klist,              ONLY : xk, wk, nks, nelec, degauss, lgauss, &
-                                 nkstot, qnorm
+                                 npk, nkstot, qnorm
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk
   USE symm_base,          ONLY : s, t_rev, nrot, nsym, time_reversal
   USE wvfct,              ONLY : nbnd, nbndx
@@ -82,6 +81,26 @@ SUBROUTINE lr_setup_nscf ()
   ! Input k-points are assumed to be given in the IBZ of the Bravais
   ! lattice, with the full point symmetry of the lattice.
   !
+  IF ( ALLOCATED( xk) ) DEALLOCATE( xk)
+  IF ( ALLOCATED( wk) ) DEALLOCATE( wk)
+  IF ( ALLOCATED(isk) ) DEALLOCATE(isk)
+  ! tentative upper bounds for number of k-points
+  IF ( nks_start > 0 ) THEN
+     npk = nks_start*nrot
+  ELSE
+     npk = 2*nk1*nk2*nk3
+     ! factor 2 because low symmetry with automatic shifted grids may
+     ! yield more k- and k+q points than expected maximum nk1*nk2*nk3
+  END IF
+  IF (lsda) npk = 2*npk
+  IF (magnons) THEN
+     npk = 3*npk ! set_kplusq_kminusq needs 3*nks
+  ELSE
+     npk = 2*npk ! set_kplusq needs 2*nks
+  END IF
+  ALLOCATE( xk(3,npk), wk(npk), isk(npk) )
+  isk(:) = 1
+  !
   IF ( magnons ) THEN
      !
      ! Generate a new set of k-points for magnons
@@ -95,7 +114,7 @@ SUBROUTINE lr_setup_nscf ()
      ! 
      CALL set_kplusq_kminusq( xk, wk, xq, nkstot, npk )
      !
-     ! The irreducible_BZ must not be called!
+     ! irreducible_BZ must not be called!
      !
   ELSE
      !

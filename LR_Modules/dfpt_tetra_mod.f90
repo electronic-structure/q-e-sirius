@@ -192,13 +192,12 @@ SUBROUTINE dfpt_tetra_setup(et_col)
   USE lsda_mod,   ONLY : nspin
   USE wvfct,      ONLY : nbnd, et
   USE ktetra,     ONLY : tetra, opt_tetra_init
-  USE klist,      ONLY : xk, nks, nkstot
+  USE klist,      ONLY : xk, nks, nkstot, npk
   USE start_k,    ONLY : nk1, nk2, nk3, k1, k2, k3
   USE symm_base,  ONLY : s, t_rev, time_reversal
   USE cell_base,  ONLY : at, bg
   USE control_lr, ONLY : lgamma
   USE lr_symm_base,  ONLY : nsymq, minus_q
-  USE parameters,    ONLY : npk
   !
   IMPLICIT NONE
   !

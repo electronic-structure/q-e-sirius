@@ -9,7 +9,6 @@
 !
 MODULE additional_kpoints
   USE kinds, ONLY : DP
-  USE parameters,   ONLY : npk
   IMPLICIT NONE
   REAL(DP),ALLOCATABLE :: xk_add(:,:) !, wk_add(:)
   CHARACTER(len=80) :: k_points_add = 'bogus'
@@ -30,13 +29,13 @@ MODULE additional_kpoints
 
   END SUBROUTINE
   !
-  SUBROUTINE add_additional_kpoints(nkstot, xk, wk)
+  SUBROUTINE add_additional_kpoints(nkstot, npk, xk, wk)
      USE input_parameters, ONLY : nqx1, nqx2, nqx3
      USE cell_base,        ONLY : bg
      USE io_global,        ONLY : stdout
      USE upf_utils,        ONLY : matches
      IMPLICIT NONE
-     INTEGER,INTENT(inout)  :: nkstot
+     INTEGER,INTENT(inout)  :: nkstot, npk
      REAL(DP),INTENT(inout) :: xk(3,npk), wk(npk)
      !
      REAL(DP),ALLOCATABLE :: xk_old(:,:), wk_old(:)
@@ -67,7 +66,7 @@ MODULE additional_kpoints
      ! Simple case: EXX not used or used with self-exchange only: 
      IF( nqx1<=1 .and. nqx2<=1 .and. nqx3<=1 ) THEN
        nkstot = nkstot_old + nkstot_add
-       IF(nkstot>npk) CALL errore("add_kpoint", "Maximum number of k-points exceeded: increase npk in pwcom", 1)
+       IF(nkstot>npk) CALL errore("add_kpoint", "Maximum number of k-points exceeded: increase npk", 1)
        xk(:,1:nkstot_old) = xk_old
        xk(:,nkstot_old+1:nkstot_old+nkstot_add) = xk_add
        wk(1:nkstot_old) = wk_old

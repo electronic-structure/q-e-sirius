@@ -23,13 +23,12 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   ! ... Misc. data needed for running the non-scf calculation
   !
   USE kinds,              ONLY : DP
-  USE parameters,         ONLY : npk
   USE constants,          ONLY : pi, degspin
   USE cell_base,          ONLY : at, bg, tpiba
   USE ions_base,          ONLY : nat
   USE force_mod,          ONLY : force
   USE klist,              ONLY : xk, wk, nks, degauss, lgauss, &
-                                 ltetra, nkstot, qnorm
+                                 npk, ltetra, nkstot, qnorm
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk
   USE symm_base,          ONLY : s, t_rev, nrot, nsym, time_reversal
   USE wvfct,              ONLY : nbnd, nbndx
@@ -75,7 +74,7 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
      david = -1  ! direct diagonalization, nbndx not used
   ELSE
      call errore('setup_nscf','erroneous value for diagonalization method. &
-                               Should be isolve=0 (david) or 1 (cg) or 5 (direct)',1)
+                & Should be isolve=0 (david) or 1 (cg) or 5 (direct)',1)
   END IF
   nbndx = david*nbnd
   max_cg_iter=20
@@ -83,6 +82,23 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
   CALL set_para_diag( nbnd, use_para_diag )
   !
   ! ... Symmetry and k-point section
+  !
+  IF ( ALLOCATED( xk) ) DEALLOCATE( xk)
+  IF ( ALLOCATED( wk) ) DEALLOCATE( wk)
+  IF ( ALLOCATED(isk) ) DEALLOCATE(isk)
+  ! tentative upper bounds for number of k-points
+  IF ( nks_start > 0 .AND. .NOT. newgrid ) THEN
+     npk = nks_start*nrot
+  ELSE
+     npk = 2*nk1*nk2*nk3
+     ! factor 2 because low symmetry with automatic shifted grids may
+     ! yield more k- and k+q points than expected maximum nk1*nk2*nk3
+  END IF
+  npk = 2*npk ! factor 2 accounts for k and k+q (not needed for q=0) ...
+  IF (noncolin.AND.domag) npk = 2*npk ! ... another one in set_kplusq_nc
+  IF (lsda) npk = 2*npk ! factor 2 accounts for up and down spin
+  ALLOCATE( xk(3,npk), wk(npk), isk(npk) )
+  isk(:) = 1
   !
   ! ... smallg_q flags in symmetry operations of the crystal
   ! ... that are not symmetry operations of the small group of q
@@ -107,7 +123,7 @@ SUBROUTINE setup_nscf ( newgrid, xq, dont_use_ibz )
      ! In the case of electron-phonon matrix element with wannier functions
      ! (and possibly in other cases as well) the k-points should not be reduced
      !
-     skip_equivalence = dont_use_ibz  ! If true, skip removal of symmetry-equivalent k ponints
+     skip_equivalence = dont_use_ibz  ! If true, skip removal of symmetry-equivalent k points
      CALL kpoint_grid ( nrot, time_reversal, skip_equivalence, s, t_rev, &
                       bg, nk1*nk2*nk3, k1,k2,k3, nk1,nk2,nk3, nkstot, xk, wk)
   endif

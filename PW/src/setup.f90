@@ -39,7 +39,6 @@ SUBROUTINE setup()
   !!
   USE kinds,              ONLY : DP
   USE constants,          ONLY : eps8, e2, fpi, pi, degspin
-  USE parameters,         ONLY : npk
   USE io_global,          ONLY : stdout, ionode, ionode_id
   USE io_files,           ONLY : xmlfile
   USE cell_base,          ONLY : at, bg, alat, tpiba, tpiba2, ibrav
@@ -50,7 +49,7 @@ SUBROUTINE setup()
   USE gvecw,              ONLY : gcutw, ecutwfc
   USE gvecs,              ONLY : doublegrid, gcutms, dual
   USE klist,              ONLY : xk, wk, nks, nelec, degauss, lgauss, &
-                                 ltetra, lxkcry, nkstot, &
+                                 ltetra, lxkcry, nkstot, npk, &
                                  nelup, neldw, two_fermi_energies, &
                                  tot_charge, tot_magnetization
   USE ener,               ONLY : ef, ef_up, ef_dw
@@ -538,12 +537,26 @@ SUBROUTINE setup()
   magnetic_sym = noncolin .AND. domag 
   time_reversal = .NOT. noinv .AND. .NOT. magnetic_sym
   !
+  ! ... Allocate k-points. The exact k-point number depends upon symmmetry
+  ! ... and is hard to estimate a priori, so a safe overestimate is used
+  !
+  IF ( nks_start == 0 ) THEN
+     npk=nk1*nk2*nk3 
+     IF ( lberry ) npk=npk*nppstr
+  ELSE 
+     npk = nks_start*nrot
+  END IF
+  IF (lsda) npk=2*npk
+  IF ( ALLOCATED( xk ) ) DEALLOCATE(xk)
+  IF ( ALLOCATED( wk ) ) DEALLOCATE(wk)
+  ALLOCATE( xk(3,npk), wk(npk) )
+  !
   ! ... Automatic generation of k-points (if required)
   !
   IF ( nks_start == 0 ) THEN
      !
      IF (lelfield .OR. lorbm) THEN
-         !
+        !
         CALL kpoint_grid_efield (at,bg, npk, &
              k1,k2,k3, nk1,nk2,nk3, nkstot, xk, wk, nspin)
         nosym = .TRUE.
@@ -594,7 +607,7 @@ SUBROUTINE setup()
      END IF
   END IF
   !
-  CALL add_additional_kpoints(nkstot, xk, wk)
+  CALL add_additional_kpoints(nkstot, npk, xk, wk)
   !
   IF ( nat==0 ) THEN
      !
@@ -662,6 +675,7 @@ SUBROUTINE setup()
      !
   END IF
   !
+  IF ( ALLOCATED (isk) ) DEALLOCATE(isk)
   IF ( lsda ) THEN
      !
      ! ... LSDA case: two different spin polarizations,
@@ -669,26 +683,29 @@ SUBROUTINE setup()
      !
      if (nspin /= 2) call errore ('setup','nspin should be 2; check iosys',1)
      !
+     ALLOCATE ( isk(2*nkstot) )
      CALL set_kup_and_kdw( xk, wk, isk, nkstot, npk )
-     !
-  ELSE IF ( noncolin ) THEN
-     !
-     ! ... noncolinear magnetism: potential and charge have dimension 4 (1+3)
-     !
-     if (nspin /= 4) call errore ('setup','nspin should be 4; check iosys',1)
-     current_spin = 1
-     isk(:) = 1
      !
   ELSE
      !
-     ! ... LDA case: the two spin polarizations are identical
-     !
-     wk(1:nkstot)    = wk(1:nkstot) * degspin
      current_spin = 1
+     ALLOCATE ( isk(nkstot) )
      isk(:) = 1
      !
-     IF ( nspin /= 1 ) &
-        CALL errore( 'setup', 'nspin should be 1; check iosys', 1 )
+     IF ( noncolin ) THEN
+        !
+        ! ... noncolinear magnetism: potential and charge have dimension 4 (1+3)
+        !
+        IF (nspin /= 4) call errore ('setup','nspin should be 4; check iosys',1)
+        !
+     ELSE
+        !
+        ! ... LDA case: the two spin polarizations are identical
+        !
+        wk(1:nkstot) = wk(1:nkstot) * degspin 
+        IF (nspin /= 1) CALL errore('setup', 'nspin should be 1; check iosys',1)
+        !
+     END IF
      !
   END IF
   !
