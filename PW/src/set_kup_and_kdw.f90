@@ -21,7 +21,7 @@ subroutine set_kup_and_kdw (xk, wk, isk, nkstot, npk)
   !
   ! I/O variables first
   !
-  integer :: npk, isk (npk), nkstot
+  integer :: npk, isk (2*nkstot), nkstot
   ! input: maximum allowed number of k-points
   ! output: spin associated to a given k-point
   ! input-output: starting and ending number of k-points 

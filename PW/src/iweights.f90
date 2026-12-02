@@ -94,8 +94,10 @@ SUBROUTINE iweights_only( nks, wk, is, isk, nbnd, nelec, wg )
   !! weight of k points
   REAL(DP), INTENT(IN) :: nelec
   !! number of electrons
-  REAL(DP), INTENT(OUT) :: wg(nbnd,nks)
+  REAL(DP), INTENT(INOUT) :: wg(nbnd,nks)
   !! the weight of each k point and band
+  ! wg must be (inout) and not (out) because if is/=0 only terms for
+  ! spin=is are initialized; the remaining terms should be kept, not lost.
   !
   ! ... local variables
   !

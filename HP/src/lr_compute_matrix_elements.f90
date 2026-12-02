@@ -57,6 +57,8 @@ SUBROUTINE lr_compute_matrix_elements(npert, lrdvpsi, iudvpsi, dvscf, mel)
   CALL start_clock ('lr_matrix_elements')
   !
   ALLOCATE(aux(npwx*npol, nbnd))
+  ! apply_dpot_bands works on the device copy of aux and copies it back
+  !$acc enter data create(aux)
   !
   mel = (0.d0, 0.d0)
   !
@@ -71,6 +73,7 @@ SUBROUTINE lr_compute_matrix_elements(npert, lrdvpsi, iudvpsi, dvscf, mel)
       !
       CALL get_buffer(evc, lrwfc, iuwfc, ikks(ik))
       IF (.NOT. lgamma) CALL get_buffer(evq, lrwfc, iuwfc, ikqs(ik))
+      !$acc update device(evc, evq)
       !
       ! Compute dvpsi = dV_tot * psi_k
       !
@@ -86,7 +89,7 @@ SUBROUTINE lr_compute_matrix_elements(npert, lrdvpsi, iudvpsi, dvscf, mel)
       ! calculates dvscf_q*psi_k in G_space, for all bands, k=kpoint
       ! dvscf_q from previous iteration (mix_potential)
       !
-      CALL apply_dpot_bands(ik, nbnd, dvscf, evc, aux)
+      CALL apply_dpot_bands(ik, nbnd, dvscf(:, :, ipert), evc, aux)
       dvpsi = dvpsi + aux
       !
       ! (3) Additional contribution for USPP
@@ -95,11 +98,7 @@ SUBROUTINE lr_compute_matrix_elements(npert, lrdvpsi, iudvpsi, dvscf, mel)
       !  selfconsist term which comes from the dependence of D on
       !  V_{eff} on the bare change of the potential
       !
-      IF (time_reversed) THEN
-        CALL adddvscf_ph_mag(ipert, ik)
-      ELSE
-        CALL adddvscf(ipert, ik)
-      ENDIF
+      CALL adddvscf(ipert, ik, time_reversed)
       !
       ! (4) Additional contribution for DFPT + U
       !
@@ -121,6 +120,7 @@ SUBROUTINE lr_compute_matrix_elements(npert, lrdvpsi, iudvpsi, dvscf, mel)
   !
   CALL mp_sum(mel, intra_bgrp_comm)
   !
+  !$acc exit data delete(aux)
   DEALLOCATE(aux)
   !
   CALL stop_clock ('lr_matrix_elements')

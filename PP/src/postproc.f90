@@ -36,7 +36,6 @@ SUBROUTINE extract (plot_files,plot_num,nc)
   USE mp,        ONLY : mp_bcast
   USE mp_images, ONLY : intra_image_comm
   USE constants, ONLY : rytoev
-  USE parameters,ONLY : npk
   USE io_global, ONLY : stdout
   USE run_info,  ONLY : title
   USE ldaU,      ONLY : lda_plus_u

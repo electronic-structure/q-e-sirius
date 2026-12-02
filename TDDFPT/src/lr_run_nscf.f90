@@ -26,15 +26,85 @@ SUBROUTINE lr_run_nscf( )
   USE gvect,           ONLY : gcutm
   USE gvecs,           ONLY : gcutms
   USE rism_module,     ONLY : lrism, rism_set_restart
+  USE lr_variables,    ONLY : lr_restart => restart, magnons
+  USE mp_pools,        ONLY : kunit
+  USE klist,           ONLY : qnorm
+  USE qpoint,          ONLY : xq
+  USE cell_base,       ONLY : tpiba
+  USE constants,       ONLY : eps8
+  USE lsda_mod,        ONLY : lsda, nspin, current_spin
+  USE scf,             ONLY : vrs, vltot, v
+  USE gvecs,           ONLY : doublegrid
+  USE io_global,       ONLY : ionode, ionode_id
+  USE mp,              ONLY : mp_bcast
+  USE mp_world,        ONLY : world_comm
   !
   IMPLICIT NONE
   !
-  LOGICAL :: exst
+  LOGICAL :: exst, nscf_found
   !
   CALL start_clock( 'lr_run_nscf' )
   !
+  ! Restart: reuse the NSCF bands written by the first job instead of
+  ! recomputing them. The Lanczos vectors saved for restart (evc1, evc1_old,
+  ! d0psi, and Twfc for magnons) are expressed in the gauge of the ground-state
+  ! orbitals of the first job (phases, rotations inside degenerate subspaces).
+  !
+  IF ( lr_restart ) THEN
+     !
+     IF ( ionode ) INQUIRE( FILE = TRIM(tmp_dir_lr) // TRIM(prefix) // &
+                          & '.save/data-file-schema.xml', EXIST = nscf_found )
+     CALL mp_bcast( nscf_found, ionode_id, world_comm )
+     !
+     IF ( nscf_found ) THEN
+        !
+        WRITE( stdout, '(/5x,"Restart: the NSCF bands at k and k+q are read from ",a)' ) &
+             & TRIM(tmp_dir_lr) // TRIM(prefix) // '.save'
+        !
+        CALL clean_pw( .TRUE. )
+        CALL close_files( .TRUE. )
+        !
+        wfc_dir = tmp_dir_lr
+        tmp_dir = tmp_dir_lr
+        !
+        ! read_file calls divide_et_impera, which needs kunit (as set
+        ! in lr_setup_nscf), and allocate_nlpot needs qnorm.
+        !
+        IF ( ABS(xq(1)) < eps8 .AND. ABS(xq(2)) < eps8 .AND. ABS(xq(3)) < eps8 ) THEN
+           kunit = 1
+        ELSEIF ( magnons ) THEN
+           kunit = 6
+        ELSE
+           kunit = 2
+        ENDIF
+        qnorm = SQRT( xq(1)**2 + xq(2)**2 + xq(3)**2 ) * tpiba
+        !
+        CALL read_file()
+        !
+        ! Small group of q (also set in lr_setup_nscf)
+        !
+        CALL lr_smallgq( xq )
+        !
+        ! Total local potential on the smooth grid (set by init_run in the NSCF path)
+        !
+        IF ( .NOT. lsda ) current_spin = 1
+        CALL set_vrs( vrs, vltot, v%of_r, 0, 0, dfftp%nnr, nspin, doublegrid )
+        !
+        CALL stop_clock( 'lr_run_nscf' )
+        RETURN
+        !
+     ELSE
+        !
+        WRITE( stdout, '(/5x,"Restart: NSCF data not found in ",a,", recomputing them.")' ) &
+             & TRIM(tmp_dir_lr)
+        WRITE( stdout, '(5x,"WARNING: the restarted Lanczos chain may be inconsistent")' )
+        !
+     ENDIF
+     !
+  ENDIF
+  !
   WRITE( stdout, '(/5x,28("-")," NSCF calculation ",28("-"))')
-  !   
+  !
   CALL clean_pw(.FALSE.)
   !   
   CALL close_files(.TRUE.)

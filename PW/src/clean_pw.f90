@@ -30,7 +30,8 @@ SUBROUTINE clean_pw( lflag )
   USE ions_base,            ONLY : deallocate_ions_base
   USE fixed_occ,            ONLY : f_inp
   USE ktetra,               ONLY : deallocate_tetra
-  USE klist,                ONLY : deallocate_igk
+  USE klist,                ONLY : xk, wk, deallocate_igk
+  USE lsda_mod,             ONLY : isk
   USE gvect,                ONLY : deallocate_gvect
   USE vlocal,               ONLY : strf, vloc
   USE wvfct,                ONLY : g2kin, et, wg, btype
@@ -147,6 +148,9 @@ SUBROUTINE clean_pw( lflag )
      CALL deallocate_constraint()
      CALL deallocate_tetra()
      IF ( ALLOCATED( f_inp ) )  DEALLOCATE( f_inp )
+     IF ( ALLOCATED( isk ) )  DEALLOCATE( isk )
+     IF ( ALLOCATED( wk ) )   DEALLOCATE( wk )
+     IF ( ALLOCATED( xk ) )   DEALLOCATE( xk )
      !
   ENDIF
   !
