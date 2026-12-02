@@ -13,7 +13,7 @@
    USE kinds,            ONLY : DP
    USE constants,        ONLY : pi, eps12
    USE io_global,        ONLY : stdout
-   USE noncollin_module, ONLY : lsign
+   USE noncollin_module, ONLY : lsign, ux_computed
    !
    IMPLICIT NONE
    !
@@ -63,6 +63,8 @@
       WRITE( stdout,'(/,5x,"Fixed quantization axis for GGA: ", 3f12.6)' ) &
                           ux(1), ux(2), ux(3)
    ENDIF
+   !
+   ux_computed = .TRUE.
    !
    RETURN
    !

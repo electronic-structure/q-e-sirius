@@ -55,7 +55,7 @@ SUBROUTINE clean_pw( lflag )
   USE fft_base,             ONLY : dfftp, dffts  
   USE fft_base,             ONLY : pstickdealloc
   USE fft_types,            ONLY : fft_type_deallocate
-  USE noncollin_module,     ONLY : deallocate_noncol, m_loc
+  USE noncollin_module,     ONLY : deallocate_noncol, m_loc, ux_computed
   USE dynamics_module,      ONLY : deallocate_dyn_vars
   USE paw_init,             ONLY : deallocate_paw_internals
   USE atom,                 ONLY : msh, rgrid
@@ -132,6 +132,7 @@ SUBROUTINE clean_pw( lflag )
      IF ( ALLOCATED( forcegate )  ) DEALLOCATE( forcegate  )
      IF ( ALLOCATED( irt )        ) DEALLOCATE( irt        )
      IF ( ALLOCATED( m_loc )      ) DEALLOCATE( m_loc      )
+     ux_computed = .FALSE.
      !
      !! other arrays allocated at the very beginning of the calculation
      !
