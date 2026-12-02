@@ -27,8 +27,9 @@ SUBROUTINE crpa_solve_linear_system (iq)
    USE wvfct,                ONLY : nbnd, npwx
    USE becmod,               ONLY : allocate_bec_type_acc, deallocate_bec_type_acc, becp
    USE uspp_param,           ONLY : nhm
-   USE uspp,                 ONLY : nkb
+   USE uspp,                 ONLY : nkb, okvan
    USE noncollin_module,     ONLY : npol, nspin_mag, noncolin, domag
+   USE lr_nc_mag,            ONLY : int3_nc_save
    USE qpoint,               ONLY : nksq, ikks, xq, ikmks
    USE control_lr,           ONLY : rec_code, where_rec, convt
    USE units_lr,             ONLY : iuwfc, lrwfc, lrdvwfc, iudvwfc
@@ -163,7 +164,11 @@ SUBROUTINE crpa_solve_linear_system (iq)
       rec_code = 10
       where_rec = 'crpa_solve'
       !
+      IF (noncolin .AND. domag .AND. okvan) ALLOCATE(int3_nc_save(nhm, nhm, nat, nspin_mag, 1, 2))
+      !
       CALL dfpt_kernel(code, 1, 0, lrdvwfc, iudvwfc, dr2, dfpt_data, 0, 0, w_freq = w_freq)
+      !
+      IF (noncolin .AND. domag .AND. okvan) DEALLOCATE(int3_nc_save)
       !
       IF (.NOT. convt) THEN
          WRITE(stdout, '(/,5x, "DFPT iteration did not converge")')

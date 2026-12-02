@@ -67,7 +67,7 @@ SUBROUTINE solve_linter (irr, imode0, dfpt_data)
   USE qpoint_aux,           ONLY : ikmks, becpt, alphapt
   USE control_lr,           ONLY : convt, rec_code, rec_code_read, where_rec
   USE uspp_init,            ONLY : init_us_2
-  USE lr_nc_mag,            ONLY : int1_nc_save, deeq_nc_save
+  USE lr_nc_mag,            ONLY : int1_nc_save, deeq_nc_save, int3_nc_save
   USE dfpt_type,            ONLY : dfpt_data_type
   USE dfpt_kernels,         ONLY : dfpt_kernel
   USE phus,                 ONLY : becsumort
@@ -119,6 +119,10 @@ SUBROUTINE solve_linter (irr, imode0, dfpt_data)
   !
   npe = dfpt_data%npert
   !
+  ! int3 with -B for the time-reversed pass, set by dfpt_kernel and read by elphel
+  !
+  IF (noncolin .AND. domag .AND. okvan) ALLOCATE(int3_nc_save(nhm, nhm, nat, nspin_mag, npe, 2))
+  !
   nnr = dffts%nnr
   !$acc enter data create(dfpt_data, dfpt_data%dvscfs(1:nnr, 1:nspin_mag, 1:npe))
   !
@@ -148,6 +152,11 @@ SUBROUTINE solve_linter (irr, imode0, dfpt_data)
     ENDIF
     !
   ENDIF
+  !
+  ! elphel needs the int3_nc_save of dfpt_kernel, which is not saved for recover
+  !
+  IF (convt .AND. elph .AND. noncolin .AND. domag .AND. okvan) CALL errore('solve_linter', &
+     'recover of a converged irrep with elph, noncollinear magnetism and USPP/PAW', 1)
   !
   IF (convt) GOTO 155
   !
@@ -299,6 +308,8 @@ SUBROUTINE solve_linter (irr, imode0, dfpt_data)
      IF (lda_plus_u) CALL dnsq_store(npe, imode0)
      !
   ENDIF ! convt
+  !
+  IF (noncolin .AND. domag .AND. okvan) DEALLOCATE(int3_nc_save)
   !
   !$acc exit data delete(dfpt_data, dfpt_data%dvscfs)
 
