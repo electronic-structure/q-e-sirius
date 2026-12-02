@@ -117,107 +117,6 @@ END SUBROUTINE ef_shift
 !-------------------------------------------------------------------------
 !
 !-------------------------------------------------------------------------
-SUBROUTINE ef_shift_wfc(npert, ldoss, drhoscf)
-  !-----------------------------------------------------------------------
-  !! This routine takes care of the effects of a shift of Ef, due to the
-  !! perturbation, that can take place in a metal at q=0, on the wavefunction
-  !
-  USE kinds,                ONLY : DP
-  USE mp,                   ONLY : mp_sum
-  USE wavefunctions,        ONLY : evc
-  USE fft_base,             ONLY : dfftp, dffts
-  USE fft_interfaces,       ONLY : fwfft, invfft
-  USE buffers,              ONLY : get_buffer, save_buffer
-  USE wvfct,                ONLY : npwx, et
-  USE klist,                ONLY : degauss, ngauss, ngk, ltetra
-  USE ener,                 ONLY : ef
-  USE noncollin_module,     ONLY : noncolin, npol, nspin_mag
-  USE qpoint,               ONLY : nksq
-  USE control_lr,           ONLY : nbnd_occ
-  USE units_lr,             ONLY : iuwfc, lrwfc, lrdwf, iudwf
-  USE eqv,                  ONLY : dpsi
-  USE dfpt_tetra_mod,       ONLY : dfpt_tetra_delta
-  !
-  IMPLICIT NONE
-  !
-  ! input/output variables
-  !
-  INTEGER, INTENT(IN) :: npert
-  !! the number of perturbation
-  COMPLEX(DP), INTENT(IN) :: ldoss(dffts%nnr, nspin_mag)
-  !! local DOS at Ef without augmentation
-  COMPLEX(DP), INTENT(INOUT) :: drhoscf(dffts%nnr, nspin_mag, npert)
-  !! the change of the charge (without augmentation)
-  !
-  ! local variables
-  !
-  INTEGER :: npw, ibnd, ik, is, ipert, nrec, ikrec
-  ! counter on occupied bands
-  ! counter on k-point
-  ! counter on spin polarizations
-  ! counter on perturbations
-  ! record number
-  ! record position of wfc at k
-  ! auxiliary for spin
-  COMPLEX(DP) :: wfshift
-  !! the shift coefficient for the wavefunction
-  !! This may be complex since perturbation may be complex
-  !
-  REAL(DP), external :: w0gauss
-  ! the smeared delta function
-  !
-  call start_clock ('ef_shift_wfc')
-  !
-  ! This routine is used only at q=Gamma where the dimension of irrep never exceeds 3
-  IF (npert > 3) CALL errore("ef_shift_wfc", "npert exceeds 3", 1)
-  !
-  ! Update the perturbed wavefunctions according to the Fermi energy shift
-  !
-  do ik = 1, nksq
-     npw = ngk (ik)
-     !
-     ! reads unperturbed wavefuctions psi_k in G_space, for all bands
-     !
-     ikrec = ik
-     if (nksq > 1) call get_buffer (evc, lrwfc, iuwfc, ikrec)
-     !
-     ! reads delta_psi from iunit iudwf, k=kpoint
-     !
-     do ipert = 1, npert
-        nrec = (ipert - 1) * nksq + ik
-        IF (nksq > 1 .OR. npert > 1) CALL get_buffer(dpsi, lrdwf, iudwf, nrec)
-        do ibnd = 1, nbnd_occ (ik)
-           !
-           if(ltetra) then
-              wfshift = 0.5d0 * def(ipert) * dfpt_tetra_delta(ibnd,ik)
-           else
-              wfshift = 0.5d0 * def(ipert) * w0gauss( (ef-et(ibnd,ik))/degauss, ngauss) / degauss
-           end if
-           !
-           IF (noncolin) THEN
-              call zaxpy (npwx*npol,wfshift,evc(1,ibnd),1,dpsi(1,ibnd),1)
-           ELSE
-              call zaxpy (npw, wfshift, evc(1,ibnd), 1, dpsi(1,ibnd), 1)
-           ENDIF
-        enddo
-        !
-        ! writes corrected delta_psi to iunit iudwf, k=kpoint,
-        !
-        IF (nksq > 1 .OR. npert > 1) CALL save_buffer(dpsi, lrdwf, iudwf, nrec)
-     enddo
-  enddo
-  !
-  do ipert = 1, npert
-     do is = 1, nspin_mag
-        call zaxpy (dffts%nnr, def(ipert), ldoss(1,is), 1, drhoscf(1,is,ipert), 1)
-     enddo
-  enddo
-  !
-  CALL stop_clock ('ef_shift_wfc')
-  !
-END SUBROUTINE ef_shift_wfc
-!-------------------------------------------------------------------------
-!-----------------------------------------------------------------------
 SUBROUTINE ef_shift_new(ldos_data, dfpt_data)
   !-----------------------------------------------------------------------
   !! This routine takes care of the effects of a shift of Ef, due to the
@@ -325,8 +224,9 @@ SUBROUTINE ef_shift_wfc_new(dfpt_data)
   USE wvfct,                ONLY : npwx, et
   USE klist,                ONLY : degauss, ngauss, ngk, ltetra
   USE ener,                 ONLY : ef
-  USE noncollin_module,     ONLY : noncolin, npol
-  USE qpoint,               ONLY : nksq
+  USE noncollin_module,     ONLY : noncolin, domag, npol
+  USE qpoint,               ONLY : nksq, ikks
+  USE qpoint_aux,           ONLY : ikmks
   USE control_lr,           ONLY : nbnd_occ
   USE units_lr,             ONLY : iuwfc, lrwfc, lrdwf, iudwf
   USE eqv,                  ONLY : dpsi
@@ -343,13 +243,15 @@ SUBROUTINE ef_shift_wfc_new(dfpt_data)
   !
   ! local variables
   !
-  INTEGER :: npw, ibnd, ik, ipert, nrec, ikrec
+  INTEGER :: npw, ibnd, ik, ikk, ikmk, ipert, nrec, isolv, nsolv
   ! counter on occupied bands
   ! counter on k-point
+  ! index of k in the global k-point list
+  ! index of the k point of the linear system isolv (k or -k)
   ! counter on perturbations
   ! record number
-  ! record position of wfc at k
-  ! auxiliary for spin
+  ! counter on linear systems
+  ! number of linear systems
   COMPLEX(DP) :: wfshift
   !! the shift coefficient for the wavefunction
   !! This may be complex since perturbation may be complex
@@ -359,39 +261,59 @@ SUBROUTINE ef_shift_wfc_new(dfpt_data)
   !
   call start_clock ('ef_shift_wfc')
   !
+  nsolv = 1
+  IF (noncolin .AND. domag) nsolv = 2
+  !
   ! Update the perturbed wavefunctions according to the Fermi energy shift
   !
+  ! For noncolin .AND. domag, evc and dpsi may hold the time-reversed quantities
+  ! left there by the isolv = 2 Sternheimer solution, so they are always re-read.
   do ik = 1, nksq
-     npw = ngk (ik)
+     ikk = ikks(ik)
      !
-     ! reads unperturbed wavefuctions psi_k in G_space, for all bands
-     !
-     ikrec = ik
-     if (nksq > 1) call get_buffer (evc, lrwfc, iuwfc, ikrec)
-     !
-     ! reads delta_psi from iunit iudwf, k=kpoint
-     !
-     do ipert = 1, dfpt_data%npert
-        nrec = (ipert - 1) * nksq + ik
-        IF (nksq > 1 .OR. dfpt_data%npert > 1) CALL get_buffer(dpsi, lrdwf, iudwf, nrec)
-        do ibnd = 1, nbnd_occ (ik)
+     do isolv = 1, nsolv
+        !
+        ! isolv = 2 is the linear system for the time-reversed wavefunctions at -k.
+        ! def is the shift of a single Fermi energy, hence common to both systems,
+        ! but the delta function and the wavefunction are those of ikmk.
+        !
+        if (isolv == 1) then
+           ikmk = ikk
+        else
+           ikmk = ikmks(ik)
+        endif
+        npw = ngk (ikmk)
+        !
+        ! reads unperturbed wavefuctions psi_k in G_space, for all bands
+        !
+        if (nksq > 1 .OR. nsolv == 2) call get_buffer (evc, lrwfc, iuwfc, ikmk)
+        !
+        ! reads delta_psi from iunit iudwf, k=kpoint
+        !
+        do ipert = 1, dfpt_data%npert
+           nrec = (ipert - 1) * nksq + ik + (isolv - 1) * nksq * dfpt_data%npert
+           IF (nksq > 1 .OR. dfpt_data%npert > 1 .OR. nsolv == 2) &
+              CALL get_buffer(dpsi, lrdwf, iudwf, nrec)
+           do ibnd = 1, nbnd_occ (ikmk)
+              !
+              if(ltetra) then
+                 wfshift = 0.5d0 * dfpt_data%def(ipert) * dfpt_tetra_delta(ibnd,ikmk)
+              else
+                 wfshift = 0.5d0 * dfpt_data%def(ipert) * w0gauss( (ef-et(ibnd,ikmk))/degauss, ngauss) / degauss
+              end if
+              !
+              IF (noncolin) THEN
+                 call zaxpy (npwx*npol,wfshift,evc(1,ibnd),1,dpsi(1,ibnd),1)
+              ELSE
+                 call zaxpy (npw, wfshift, evc(1,ibnd), 1, dpsi(1,ibnd), 1)
+              ENDIF
+           enddo
            !
-           if(ltetra) then
-              wfshift = 0.5d0 * dfpt_data%def(ipert) * dfpt_tetra_delta(ibnd,ik)
-           else
-              wfshift = 0.5d0 * dfpt_data%def(ipert) * w0gauss( (ef-et(ibnd,ik))/degauss, ngauss) / degauss
-           end if
+           ! writes corrected delta_psi to iunit iudwf, k=kpoint,
            !
-           IF (noncolin) THEN
-              call zaxpy (npwx*npol,wfshift,evc(1,ibnd),1,dpsi(1,ibnd),1)
-           ELSE
-              call zaxpy (npw, wfshift, evc(1,ibnd), 1, dpsi(1,ibnd), 1)
-           ENDIF
+           IF (nksq > 1 .OR. dfpt_data%npert > 1 .OR. nsolv == 2) &
+              CALL save_buffer(dpsi, lrdwf, iudwf, nrec)
         enddo
-        !
-        ! writes corrected delta_psi to iunit iudwf, k=kpoint,
-        !
-        IF (nksq > 1 .OR. dfpt_data%npert > 1) CALL save_buffer(dpsi, lrdwf, iudwf, nrec)
      enddo
   enddo
   !
