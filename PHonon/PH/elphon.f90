@@ -935,7 +935,7 @@ SUBROUTINE elphsum()
   ! map k-points in the IBZ to k-points in the complete uniform grid
   !
   nksfit_real=nksfit/nspin_lsda
-  call lint ( nsym, s, .true., at, bg, npk, 0,0,0, &
+  call lint ( nsym, s, .true., at, bg, nksfit, 0,0,0, &
        nk1fit,nk2fit,nk3fit, nksfit_real, xkfit, 1, nkfit, eqkfit, sfit)
   deallocate (sfit, xkfit, wkfit)
   !
