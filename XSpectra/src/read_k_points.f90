@@ -37,6 +37,14 @@
       
       !     if(nsym.eq.1) then
       nks=nk1*nk2*nk3
+      IF ( ALLOCATED( xk) ) DEALLOCATE( xk)
+      IF ( ALLOCATED( wk) ) DEALLOCATE( wk)
+      IF ( ALLOCATED(isk) ) DEALLOCATE(isk)
+      IF ( lsda ) THEN
+         ALLOCATE (xk(3,2*nks), wk(2*nks), isk(2*nks) )
+      ELSE
+         ALLOCATE (xk(3,  nks), wk(  nks), isk(  nks) )
+      END IF
       do i=1,nk1
          do j=1,nk2
             do k=1,nk3

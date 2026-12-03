@@ -1,13 +1,17 @@
 # Note: unless a specific oreder of execution is desired,
 # there is no need to have for each set of tests a field below
 
+[pw_hse/]
+program = PW
+inputs_args = ('hse-si444_std.in',''), ('hse-si444.in', ''), ('hse-si222.in', ''), ('hse-si111.in','') 
+
 [pw_atom/]
 program = PW
 inputs_args = ('atom.in', ''), ('atom-lsda.in',''), ('atom-occ1.in',''), ('atom-occ2.in',''), ('atom-pbe.in',''), ('atom-sigmapbe.in', '')
 
 [pw_b3lyp/]
 program = PW
-inputs_args = ('b3lyp-O.in', ''), ('b3lyp-O_std.in', ''), ('b3lyp-h2o.in',''), ('b3lyp-h2o_std.in',''), ('x3lyp-O.in', ''), ('x3lyp-h2o.in','')
+inputs_args = ('b3lyp-h2o_std.in',''), ('b3lyp-O_std.in', ''), ('b3lyp-O.in', ''), ('b3lyp-h2o.in',''), ('x3lyp-O.in', ''), ('x3lyp-h2o.in','')
 
 [pw_cam/]
 program = PW
@@ -40,7 +44,7 @@ inputs_args = ('metal.in' ,''), ('metal-2.in' ,''), ('metal-fermi_dirac.in' ,'')
 
 [pw_noncolin/]
 program = PW
-inputs_args = ('noncolin.in' ,''), ('noncolin-1.in' ,''), ('noncolin-2.in' ,''), ('noncolin-cg.in' ,''), ('noncolin-rmm.in',''), ('noncolin-constrain_angle.in' ,''), ('noncolin-constrain_atomic.in' ,''), ('noncolin-constrain_total.in' ,''), ('noncolin-hyb.in' ,''), ('noncolin-hyb_std.in' ,''), ('noncolin-pbe.in','')
+inputs_args = ('noncolin-hyb_std.in' ,''), ('noncolin.in' ,''), ('noncolin-1.in' ,''), ('noncolin-2.in' ,''), ('noncolin-cg.in' ,''), ('noncolin-rmm.in',''), ('noncolin-constrain_angle.in' ,''), ('noncolin-constrain_atomic.in' ,''), ('noncolin-constrain_total.in' ,''), ('noncolin-hyb.in' ,''), ('noncolin-pbe.in','')
 
 [pw_electric/]
 program = PW
@@ -68,7 +72,7 @@ inputs_args = ('scf_twochem.in', ''), ('nscf_twochem.in','2'), ('relax_twochem.i
 
 [pw_uspp/]
 program = PW
-inputs_args = ('uspp.in' ,''), ('uspp-2.in' ,''), ('uspp-cg.in' ,''), ('uspp-cg-gamma.in' ,''), ('uspp-hyb-g.in' ,''), ('uspp-hyb-g_std.in' ,''), ('uspp-hyb-k.in',''), ('uspp-hyb-k_std.in',''), ('uspp-mixing_TF.in' ,''), ('uspp-mixing_localTF.in' ,''), ('uspp-mixing_ndim.in' ,''), ('uspp-singlegrid.in' ,''), ('uspp1-coulomb.in' ,''), ('uspp1.in' ,''), ('uspp2.in' ,''), ('uspp-paro-gamma.in',''), ('uspp-paro-k.in','')
+inputs_args = ('uspp-hyb-k_std.in',''), ('uspp-hyb-g_std.in' ,''), ('uspp.in' ,''), ('uspp-2.in' ,''), ('uspp-cg.in' ,''), ('uspp-cg-gamma.in' ,''), ('uspp-hyb-g.in' ,''), ('uspp-hyb-k.in',''), ('uspp-mixing_TF.in' ,''), ('uspp-mixing_localTF.in' ,''), ('uspp-mixing_ndim.in' ,''), ('uspp-singlegrid.in' ,''), ('uspp1-coulomb.in' ,''), ('uspp1.in' ,''), ('uspp2.in' ,''), ('uspp-paro-gamma.in',''), ('uspp-paro-k.in','')
 
 [pw_md/]
 program = PW
@@ -337,6 +341,30 @@ inputs_args = ('bn.scf.in', '1'), ('bn.hp.in', '3')
 program = HP
 inputs_args = ('bn.scf.in', '1'), ('bn.hp.in', '3'), ('bn.scf.in', '2'), ('bn.hp.in', '4')
 
+# cRPA (hp.x method='cRPA'). Calc numbers: 5 = hp cRPA no pools (band basis),
+# 6 = hp cRPA with pools (Wannier), 7 = pw2wannier90 with wan_mode='library'.
+# Band basis: nq-grid case (tests automatic q generation); Wannier cases use
+# qplot with 2 q-points (q=0 and q!=0).
+[hp_crpa_band/]
+program = HP
+inputs_args = ('scf.in', '1'), ('crpa1.in', '5')
+
+[hp_crpa_wann/]
+program = HP
+inputs_args = ('scf.in', '1'), ('pw2wan.in', '7'), ('crpa1.in', '6'), ('crpa2.in', '6'), ('crpa3.in', '6')
+
+[hp_crpa_wann_gamma/]
+program = HP
+inputs_args = ('scf.in', '1'), ('pw2wan.in', '7'), ('crpa1.in', '6')
+
+[hp_crpa_cdfpt/]
+program = HP
+inputs_args = ('scf.in', '1'), ('pw2wan.in', '7'), ('crpa1.in', '6'), ('crpa2.in', '6')
+
+[hp_crpa_metal2d/]
+program = HP
+inputs_args = ('scf.in', '1'), ('pw2wan.in', '7'), ('crpa1.in', '6'), ('crpa2.in', '6')
+
 [kcw_wann/]
 program = KCW
 inputs_args = ('Si.scf.in', '1'), ('Si.win', '2'), ('Si.pw2wann.in', '3'), ('Si.win', '4'), ('Si.kcw-wann2kcw.in', '5'), ('Si.kcw-screen.in', '6'), ('Si.kcw-ham.in', '7')
@@ -434,6 +462,7 @@ ph_all = ph_*??
 pp_all = pp_*??
 epw_all = epw_*??
 hp_all = hp_*??
+crpa_all = hp_crpa_*??
 epw_partial = epw_qdpt epw_base epw_trev epw_trev_uspp epw_metal epw_soc epw_super epw_polar epw_pl epw_mob epw_hall
 zg_all = zg_*??
 tddfpt_all = tddfpt_*??

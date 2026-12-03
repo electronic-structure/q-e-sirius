@@ -40,7 +40,7 @@ SUBROUTINE run_driver ( srvaddress, exit_status )
   !!
 
   USE io_global,        ONLY : stdout, ionode, ionode_id
-  USE parameters,       ONLY : ntypx, npk
+  USE parameters,       ONLY : ntypx
   USE upf_params,       ONLY : lmaxx
   USE check_stop,       ONLY : check_stop_init
   USE mp,               ONLY : mp_bcast
@@ -94,7 +94,7 @@ SUBROUTINE run_driver ( srvaddress, exit_status )
   omega_reset = 0.d0
   !
   exit_status = 0
-  IF ( ionode ) WRITE( unit = stdout, FMT = 9010 ) ntypx, npk, lmaxx
+  IF ( ionode ) WRITE( unit = stdout, FMT = 9010 ) ntypx, lmaxx
   !
   IF ( ionode ) CALL plugin_arguments()
   CALL plugin_arguments_bcast( ionode_id, intra_image_comm )
@@ -172,7 +172,6 @@ SUBROUTINE run_driver ( srvaddress, exit_status )
   !
 9010 FORMAT( /,5X,'Current dimensions of program PWSCF are:', &
           & /,5X,'Max number of different atomic species (ntypx) = ',I2,&
-          & /,5X,'Max number of k-points (npk) = ',I6,&
           & /,5X,'Max angular momentum in pseudopotentials (lmaxx) = ',i2)
   !
 CONTAINS

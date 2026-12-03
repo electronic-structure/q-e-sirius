@@ -39,7 +39,7 @@ SUBROUTINE run_pwscf( exit_status )
   USE kinds,                ONLY : DP
   USE mp,                   ONLY : mp_bcast, mp_sum
   USE io_global,            ONLY : stdout, ionode, ionode_id
-  USE parameters,           ONLY : ntypx, npk
+  USE parameters,           ONLY : ntypx
   USE upf_params,           ONLY : lmaxx
   USE upf_utils,            ONLY : matches
   USE cell_base,            ONLY : fix_volume, fix_area, isotropic
@@ -65,6 +65,9 @@ SUBROUTINE run_pwscf( exit_status )
   USE add_dmft_occ,         ONLY : dmft
   USE extffield,            ONLY : init_extffield, close_extffield
   USE input_parameters,     ONLY : nextffield
+  USE plugin_flags,         ONLY : use_pw2casino
+  USE uspp,                 ONLY : okvan
+  USE paw_variables,        ONLY : okpaw
   !
   USE device_fbuff_m,             ONLY : dev_buf
   !
@@ -102,7 +105,7 @@ SUBROUTINE run_pwscf( exit_status )
   !
   ions_status = 3
   exit_status = 0
-  IF ( ionode ) WRITE( UNIT = stdout, FMT = 9010 ) ntypx, npk, lmaxx
+  IF ( ionode ) WRITE( UNIT = stdout, FMT = 9010 ) ntypx, lmaxx
   !
   IF (ionode) CALL plugin_arguments()
   CALL plugin_arguments_bcast( ionode_id, intra_image_comm )
@@ -141,6 +144,11 @@ SUBROUTINE run_pwscf( exit_status )
   CALL check_stop_init()
   !
   CALL setup()
+  !
+  ! ... CASINO cannot use the orbitals of ultrasoft or PAW pseudopotentials
+  !
+  IF ( use_pw2casino .AND. ( okvan .OR. okpaw ) ) CALL errore( 'run_pwscf', &
+     'pw2casino: CASINO needs norm-conserving pseudopotentials, not USPP/PAW', 1 )
   !
   CALL qmmm_update_positions()
   !
@@ -377,7 +385,6 @@ SUBROUTINE run_pwscf( exit_status )
   !
 9010 FORMAT( /,5X,'Current dimensions of program PWSCF are:', &
            & /,5X,'Max number of different atomic species (ntypx) = ',I2,&
-           & /,5X,'Max number of k-points (npk) = ',I6,       &
            & /,5X,'Max angular momentum in pseudopotentials (lmaxx) = ',i2)
 9020 FORMAT( /,5X,'Final scf calculation at the relaxed structure.', &
           &  /,5X,'The G-vectors are recalculated for the final unit cell', &

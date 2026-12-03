@@ -664,7 +664,8 @@ MODULE cp_restart_new
       INTEGER               :: ibrav_
       CHARACTER(LEN=6)      :: atm_(ntypx)
       INTEGER               :: nat_, nsp_, na_
-      INTEGER               :: nk_, isk_(2), nt_, natomwfc
+      INTEGER               :: nk_, nt_, natomwfc
+      INTEGER, ALLOCATABLE  :: isk_(:)
       LOGICAL               :: gamma_only_ , lsda_
       REAL(DP)              :: alat_, a1_(3), a2_(3), a3_(3)
       REAL(DP)              :: zv_ 
@@ -675,7 +676,7 @@ MODULE cp_restart_new
       INTEGER               :: nbnd_up, nbnd_dw, ntmp
       REAL(DP)              :: nelec_, ef, ef_up, ef_dw
       REAL(DP)              :: scalef_
-      REAL(DP)              :: wk_(2)
+      REAL(DP), ALLOCATABLE :: xk_(:,:), wk_(:)
       INTEGER               :: ib, nb
       REAL(DP)              :: amass_(ntypx)
       INTEGER,  ALLOCATABLE :: ityp_(:) 
@@ -817,8 +818,10 @@ MODULE cp_restart_new
       nbnd_ = nupdwn(1)
       ! Note: occ_ and et_ are allocated inside qexsd_copy_band_structure
       !       et_ is allocated as ACC variable 
+      ! Note2: isk_, xk_, wk_ are also allocated there, but not actually used
+      ! Note3: on output xk has no value (should not be a problem though)
       CALL qexsd_copy_band_structure( output_obj%band_structure, lsda_, &
-           nk_, isk_, nbnd, nbnd_up, nbnd_dw, nelec_, xk, &
+           nk_, isk_, nbnd, nbnd_up, nbnd_dw, nelec_, xk_, &
            wk_, occ_, ef, ef_up, ef_dw, et_ )
       ! FIXME: in the call, the same array is passed as both occ0 and occm!
       DO iss = 1, nspin

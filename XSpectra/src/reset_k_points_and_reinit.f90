@@ -23,7 +23,6 @@ SUBROUTINE reset_k_points_and_reinit_nscf()
                                  lda_plus_u_kind
   USE noncollin_module,   ONLY : noncolin
   USE symm_base,          ONLY : d1, d2, d3, fft_fact
-  USE parameters,         ONLY : npk
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk, nspin
   USE constants,          ONLY : degspin
   USE rism_module,        ONLY : lrism, rism_set_restart
