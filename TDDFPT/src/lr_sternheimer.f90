@@ -39,9 +39,10 @@ SUBROUTINE one_sternheimer_step(iu, flag)
     USE klist,                  ONLY : ngk, igk_k
     USE buffers,                ONLY : get_buffer, save_buffer
     USE wavefunctions,          ONLY : evc
-    USE uspp,                   ONLY : vkb
+    USE uspp,                   ONLY : vkb, okvan
     USE uspp_param,             ONLY : nhm
-    USE noncollin_module,       ONLY : nspin_mag
+    USE noncollin_module,       ONLY : nspin_mag, noncolin, domag
+    USE lr_nc_mag,              ONLY : int3_nc_save
     USE gvect,                  ONLY : gg
     USE paw_variables,          ONLY : okpaw
     USE eqv,                    ONLY : dvpsi
@@ -211,7 +212,11 @@ SUBROUTINE one_sternheimer_step(iu, flag)
     !
     !    Solve DFPT self-consistent equation
     !
+    IF (noncolin .AND. domag .AND. okvan) ALLOCATE(int3_nc_save(nhm, nhm, nat, nspin_mag, npert, 2))
+    !
     CALL dfpt_kernel('turboEELS', npert, iter0, nwordwfc, iundvpsi, dr2, dfpt_data, 0, 0, w_freq = w)
+    !
+    IF (noncolin .AND. domag .AND. okvan) DEALLOCATE(int3_nc_save)
     !
 155 CONTINUE
     !

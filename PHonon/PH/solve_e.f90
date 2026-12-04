@@ -36,9 +36,10 @@ subroutine solve_e
   USE check_stop,            ONLY : check_stop_now
   USE buffers,               ONLY : get_buffer
   USE wavefunctions,         ONLY : evc
-  USE uspp,                  ONLY : vkb
+  USE uspp,                  ONLY : vkb, okvan
   USE uspp_param,            ONLY : nhm
-  USE noncollin_module,      ONLY : nspin_mag
+  USE noncollin_module,      ONLY : nspin_mag, noncolin, domag
+  USE lr_nc_mag,             ONLY : int3_nc_save
   USE paw_variables,         ONLY : okpaw
   USE ldaU,                  ONLY : lda_plus_u
   USE units_ph,              ONLY : lrdrho, iudrho, lrebar, iuebar
@@ -130,8 +131,12 @@ subroutine solve_e
   !
   !   Solve DFPT fixed-point equation
   !
+  IF (noncolin .AND. domag .AND. okvan) ALLOCATE(int3_nc_save(nhm, nhm, nat, nspin_mag, 3, 2))
+  !
   CALL dfpt_kernel('PHONON', 3, iter0, lrebar, iuebar, dr2, dfpt_data, 1, 0, &
                    write_rec_callback = write_rec, stop_callback = stop_smoothly_ph)
+  !
+  IF (noncolin .AND. domag .AND. okvan) DEALLOCATE(int3_nc_save)
   !
   IF (lda_plus_u) CALL dnsq_store(3, 0)
   !

@@ -297,7 +297,7 @@ end if
                                  ELSE
                                     DO is=1,npol
                                        call zgemv('N', nh(ntb), nh(ntb), ONE, int2(1,1,ipol,na,nb), nhm, & 
-                                                       becp1(ik)%nc(ijkb0b + 1, js, ibnd), 1, & 
+                                                       becp1(ik)%nc(ijkb0b + 1, is, ibnd), 1, &
                                                        ONE, psv_nc(is,1), npol) 
                                     END DO
                                  ENDIF

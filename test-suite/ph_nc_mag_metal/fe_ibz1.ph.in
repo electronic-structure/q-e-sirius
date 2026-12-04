@@ -1,0 +1,8 @@
+Gamma phonons of a noncollinear magnetic metal, one irreducible k point (nksq = 1, nsolv = 2)
+ &inputph
+  prefix = 'fe_nc_mag_ibz1',
+  outdir = '../../tempdir/',
+  fildyn = 'fe_ibz1.dyn',
+  tr2_ph = 1.0d-12,
+ /
+0.0 0.0 0.0
