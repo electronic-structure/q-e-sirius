@@ -314,7 +314,7 @@ CONTAINS
   END SUBROUTINE
   !
   !---------------------------------------------------------------------
-  SUBROUTINE fftx_c2psi_gamma( desc, psi, c, ca, howmany_set )
+  SUBROUTINE fftx_c2psi_gamma( desc, psi, c, ca, howmany_set, unpaired )
      !------------------------------------------------------------------
      !! Copy wave-functions from 1D array (c_bgrp) to 3D array (psi) in 
      !! Fourier space - gamma case.
@@ -330,10 +330,15 @@ CONTAINS
      COMPLEX(DP), OPTIONAL, INTENT(IN) :: ca(:)
      INTEGER, OPTIONAL, INTENT(IN) :: howmany_set(2)
      ! howmany_set(1)=group_size ; howmany_set(2)=npw
+     LOGICAL, OPTIONAL, INTENT(IN) :: unpaired
+     ! if unpaired=.TRUE. : each band has its own FFT, instead of 
+     ! packing the FFT of two real bands in a single complex FFT
+     ! default: .FALSE.
      !
      COMPLEX(DP), PARAMETER :: ci=(0.0d0,1.0d0)
      INTEGER :: ig, idx, n, v_siz, pack_size, remainder, howmany, &
                 group_size
+     LOGICAL :: is_unpaired
      !
      !$acc data present_or_copyin(c,desc) present_or_copyout(psi)
      !$acc data present_or_copyin(desc%nl,desc%nlm)
@@ -355,6 +360,25 @@ CONTAINS
        pack_size = (group_size/2) ! This is FLOOR(group_size/2)
        remainder = group_size - 2*pack_size
        howmany   = pack_size + remainder
+
+       is_unpaired = .FALSE.
+       IF (PRESENT(unpaired)) is_unpaired = unpaired
+
+       IF (is_unpaired) THEN
+        !$acc kernels
+        psi(1:desc%nnr*group_size) = (0.d0,0.d0)
+        !$acc end kernels
+        !
+        !$acc parallel loop collapse(2)
+        DO idx = 0, group_size-1
+          DO ig = 1, n
+            psi(desc%nl(ig)  + idx*v_siz)  =c(ig,idx+1)
+            psi(desc%nlm(ig)  + idx*v_siz) =CONJG(c(ig,idx+1))
+          ENDDO
+        ENDDO
+        !
+       ELSE
+
        !
        !$acc kernels
        psi(1:desc%nnr*howmany) = (0.d0,0.d0)
@@ -377,6 +401,7 @@ CONTAINS
              psi(desc%nl(ig) + pack_size*v_siz) = c(ig,group_size)
              psi(desc%nlm(ig) + pack_size*v_siz) = CONJG(c(ig,group_size))
           ENDDO
+       ENDIF
        ENDIF
        !
      ELSE
