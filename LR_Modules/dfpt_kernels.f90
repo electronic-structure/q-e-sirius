@@ -121,6 +121,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
                                     sternheimer_kernel_twochem, dbecsum_cond, &
                                     dbecsum_cond_nc, drhos_cond, ef_shift_wfc_twochem
    USE localdos_mod,         ONLY : localdos_new
+   USE constrained_dfpt,     ONLY : cdfpt
    !
    IMPLICIT NONE
    !
@@ -241,7 +242,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
    !
    ! if q=0 for a metal: allocate and compute local DOS at Ef
    !
-   lmetq0 = (lgauss .OR. ltetra) .AND. lgamma
+   lmetq0 = (lgauss .OR. ltetra) .AND. lgamma .AND. .NOT. finite_freq .AND. .NOT. cdfpt
    IF (lmetq0) THEN
       CALL allocate_dfpt_ldos(ldos_data)
       CALL localdos_new(ldos_data,ef)
