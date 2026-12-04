@@ -993,11 +993,11 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      !
      !
      ! start second loop over bands 
-     #if defined(__CUDA)
+#if defined(__CUDA)
      incr = dfftt%batchsize
-     #else 
+#else 
      incr=1
-     #endif 
+#endif 
      ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
             &  vhart_b(nnr_*incr))
      !$acc data create (pseudo_dens_c_b, psitemp_b, &
@@ -1271,11 +1271,11 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   ! 
   !
-  #if defined(__CUDA)
+#if defined(__CUDA)
   incr = dfftt%batchsize
-  #else 
+#else 
   incr=1
-  #endif 
+#endif 
   ! These allocations should not be in a frequently called loop
   ! such as this one, but the impact on the runtime seems to be 
   ! negligible. In the future it would be better to move them 
