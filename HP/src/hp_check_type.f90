@@ -23,16 +23,12 @@ subroutine hp_check_type(na)
   !   other atoms (this is needed in order to mimic an isolated
   !   perturbation in a supercell approach).
   ! 
-  USE kinds,              ONLY : DP
   USE ions_base,          ONLY : ityp, nat, ntyp => nsp, tau
   USE io_global,          ONLY : stdout
   USE symm_base,          ONLY : nsym, set_sym, ft, nofrac
-  USE noncollin_module,   ONLY : nspin_mag, m_loc, ux, noncolin, &
-                                 domag, angle1, angle2
+  USE noncollin_module,   ONLY : nspin_mag, m_loc, noncolin
   USE fft_base,           ONLY : dfftp
   USE ldaU_hp,            ONLY : recalc_sym
-  USE xc_lib,             ONLY : xclib_dft_is
-  USE lsda_mod,           ONLY : starting_magnetization
   !
   IMPLICIT NONE
   !
@@ -88,20 +84,10 @@ subroutine hp_check_type(na)
      !
      nsym_old = nsym ! number of symmetries from PWscf
      !
-     IF (.not.ALLOCATED(m_loc)) ALLOCATE(m_loc(3,nat))
-     m_loc(:,:) = 0.0d0 
-     !
-     IF (noncolin.and.domag) THEN
-        DO na_ = 1, nat
-           m_loc(1,na_) = starting_magnetization(ityp(na_)) * &
-                       SIN( angle1(ityp(na_)) ) * COS( angle2(ityp(na_)) )
-           m_loc(2,na_) = starting_magnetization(ityp(na_)) * &
-                       SIN( angle1(ityp(na_)) ) * SIN( angle2(ityp(na_)) )
-           m_loc(3,na_) = starting_magnetization(ityp(na_)) * &
-                       COS( angle1(ityp(na_)) )
-        END DO
-        ux=0.0_DP
-        if (xclib_dft_is('gradient')) call compute_ux(m_loc,ux,nat)
+     ! noncollinear: m_loc is set by read_file, with the original atomic types
+     IF (.NOT. noncolin) THEN
+        IF (.NOT. ALLOCATED(m_loc)) ALLOCATE(m_loc(3,nat))
+        m_loc(:,:) = 0.0d0
      ENDIF
      !
      CALL set_sym (nat, tau, ityp, nspin_mag, m_loc)
@@ -120,8 +106,6 @@ subroutine hp_check_type(na)
            CALL errore ('hp_check_type', 'Something is wrong, the number of symmetries is increased', 1)
         ENDIF
      ENDIF
-     !
-     DEALLOCATE(m_loc)
      !
      IF ( nsym == nsym_old ) THEN
         WRITE( stdout, '(5x,"The number of symmetries is the same as in PWscf :")')

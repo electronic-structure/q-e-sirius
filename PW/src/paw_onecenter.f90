@@ -2276,7 +2276,7 @@ MODULE paw_onecenter
     USE kinds,             ONLY : DP
     USE constants,         ONLY : eps12
     USE lsda_mod,          ONLY : nspin
-    USE noncollin_module,  ONLY : ux, nspin_gga, nspin_mag
+    USE noncollin_module,  ONLY : ux, ux_computed, nspin_gga, nspin_mag
     USE atom,              ONLY : g => rgrid
     USE io_global,         ONLY : stdout
     !
@@ -2299,6 +2299,8 @@ MODULE paw_onecenter
     INTEGER :: im_sum
     !
     IF (nspin /= 4) CALL errore( 'compute_rho_spin_lm', 'called in the wrong case', 1 )
+    IF ( .NOT. ux_computed ) CALL errore( 'compute_rho_spin_lm', &
+         'GGA quantization axis (ux, lsign) not set: call compute_ux first', 1 )
     !
     im_sum = nx_loc*i%m
     !
@@ -2484,7 +2486,7 @@ MODULE paw_onecenter
     USE kinds,            ONLY : DP
     USE constants,        ONLY : eps12
     USE lsda_mod,         ONLY : nspin
-    USE noncollin_module, ONLY : ux, nspin_gga
+    USE noncollin_module, ONLY : ux, ux_computed, nspin_gga
     USE atom,             ONLY : g => rgrid
     USE io_global,        ONLY : stdout
     !
@@ -2515,6 +2517,8 @@ MODULE paw_onecenter
     INTEGER :: im_sum
     !
     IF (nspin /= 4) CALL errore( 'compute_drho_spin_lm', 'called in the wrong case', 1 )
+    IF ( .NOT. ux_computed ) CALL errore( 'compute_drho_spin_lm', &
+         'GGA quantization axis (ux, lsign) not set: call compute_ux first', 1 )
     !
     !$acc data copyin( rho_lm, drho_lm ) copyout( rhoout_lm, drhoout_lm, segni_rad )
     !$acc data copyin( g(i%t:i%t), g(i%t)%rm2 )

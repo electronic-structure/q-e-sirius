@@ -13,7 +13,7 @@
    USE kinds,            ONLY : DP
    USE constants,        ONLY : pi, eps12
    USE io_global,        ONLY : stdout
-   USE noncollin_module, ONLY : lsign
+   USE noncollin_module, ONLY : lsign, ux_computed
    !
    IMPLICIT NONE
    !
@@ -64,6 +64,45 @@
                           ux(1), ux(2), ux(3)
    ENDIF
    !
+   ux_computed = .TRUE.
+   !
    RETURN
    !
    END SUBROUTINE compute_ux
+   !
+   !-----------------------------------------------------------------------
+   SUBROUTINE set_m_loc_and_ux_nc( )
+   !-----------------------------------------------------------------------
+   !
+   !! Noncollinear case: sets the starting local moments m_loc from
+   !! starting_magnetization, angle1 and angle2, and from them the fixed
+   !! quantization axis (ux, lsign) that compute_rho uses for the GGA.
+   !! Called by setup and by post_xml_init: codes that start from read_file
+   !! (ph.x, hp.x, ...) compute the potential without going through setup.
+   !! clean_pw(.FALSE.) keeps m_loc, ux and lsign, so the band structure
+   !! runs of ph.x and hp.x use the same axis.
+   !
+   USE kinds,            ONLY : DP
+   USE ions_base,        ONLY : nat, ityp
+   USE lsda_mod,         ONLY : starting_magnetization
+   USE noncollin_module, ONLY : m_loc, angle1, angle2, ux
+   USE xc_lib,           ONLY : xclib_dft_is
+   !
+   IMPLICIT NONE
+   !
+   INTEGER :: na
+   !
+   IF ( .NOT. ALLOCATED(m_loc) ) ALLOCATE( m_loc(3,nat) )
+   DO na = 1, nat
+      m_loc(1,na) = starting_magnetization(ityp(na)) * &
+                    SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
+      m_loc(2,na) = starting_magnetization(ityp(na)) * &
+                    SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
+      m_loc(3,na) = starting_magnetization(ityp(na)) * &
+                    COS( angle1(ityp(na)) )
+   END DO
+   !
+   ux = 0.0_DP
+   IF ( xclib_dft_is('gradient') ) CALL compute_ux( m_loc, ux, nat )
+   !
+   END SUBROUTINE set_m_loc_and_ux_nc
