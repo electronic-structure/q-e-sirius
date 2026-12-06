@@ -95,83 +95,87 @@ function(_qe_add_cuda_link_flags TGT)
 endfunction(_qe_add_cuda_link_flags)
 
 function(qe_git_submodule_update PATH)
-    # validate submodule_commit_hash_records against git database
     get_filename_component(SUBMODULE_NAME ${PATH} NAME)
     get_filename_component(SUBMODULE_UPPER_DIR ${PATH} DIRECTORY)
-    set(commit_hash_file ${qe_SOURCE_DIR}/${SUBMODULE_UPPER_DIR}/submodule_commit_hash_records)
-    # a submodule hash consistency check
-    if(IS_GIT_PROJECT AND EXISTS ${commit_hash_file})
-        # Extract submodule commit hash from git repo database
-        execute_process(COMMAND ${GIT_EXECUTABLE} ls-tree HEAD ${PATH}
-                        OUTPUT_VARIABLE DATABASE_STRING
-                        WORKING_DIRECTORY ${qe_SOURCE_DIR})
-        string(REGEX REPLACE " |\t" ";" DATABASE_OUTPUT ${DATABASE_STRING})
-        list(GET DATABASE_OUTPUT 2 DATABASE_HASH)
+    set(commit_hash_file "${qe_SOURCE_DIR}/${SUBMODULE_UPPER_DIR}/submodule_commit_hash_records")
+    set(submodule_dir "${qe_SOURCE_DIR}/${PATH}")
 
-        # Extract submodule commit hash from saved records
-        execute_process(COMMAND grep ${SUBMODULE_NAME} ${commit_hash_file}
-                        OUTPUT_VARIABLE RECORD_STRING)
-        string(REPLACE " " ";" RECORD_OUTPUT ${RECORD_STRING})
-        list(GET RECORD_OUTPUT 0 RECORD_HASH)
-
-        if(NOT DATABASE_HASH STREQUAL RECORD_HASH)
-          message(FATAL_ERROR "If you are a user, please file a bug report! "
-                              "If you are a developer, probably submodule '${SUBMODULE_NAME}' is being touched. "
-                              "Inconsistent submodule commit hashes have been detected.\n"
-                              "  ${DATABASE_HASH} from repo data base.\n"
-                              "  ${RECORD_HASH} from 'submodule_commit_hash_records' file.\n")
+    # Extract recorded commit hash from submodule_commit_hash_records (no external grep needed)
+    set(RECORD_HASH "")
+    if(EXISTS "${commit_hash_file}")
+        file(STRINGS "${commit_hash_file}" _record_lines REGEX "^[0-9a-f]+[ \t]+${SUBMODULE_NAME}$")
+        if(_record_lines)
+            list(GET _record_lines 0 _record_line)
+            string(REGEX REPLACE "[ \t]+" ";" _record_tokens "${_record_line}")
+            list(GET _record_tokens 0 RECORD_HASH)
         endif()
     endif()
 
-    if(IS_GIT_PROJECT)
-        # Old versions of git aren't able to run init+update
-        # in one go (via 'git submodule update --init'), we need
-        # to call one command for each operation:
-        execute_process(COMMAND ${GIT_EXECUTABLE} submodule init -- ${PATH}
-                        WORKING_DIRECTORY ${qe_SOURCE_DIR})
-        execute_process(COMMAND ${GIT_EXECUTABLE} submodule update --depth 5 -- ${PATH}
-                        WORKING_DIRECTORY ${qe_SOURCE_DIR})
-    else()
-        if(EXISTS ${commit_hash_file})
-            if(EXISTS ${qe_SOURCE_DIR}/${PATH}/.git)
-                message(STATUS "Previous clone found at ${qe_SOURCE_DIR}/${PATH}.")
-            else()
-                # get repo URL
-                execute_process(COMMAND ${GIT_EXECUTABLE} config --file .gitmodules --get submodule.${PATH}.URL
-                                OUTPUT_VARIABLE SUBMODULE_URL
-                                WORKING_DIRECTORY ${qe_SOURCE_DIR}
-                                OUTPUT_STRIP_TRAILING_WHITESPACE)
-
-                # Extract submodule commit hash from saved records
-                execute_process(COMMAND grep ${SUBMODULE_NAME} ${commit_hash_file}
-                                OUTPUT_VARIABLE RECORD_STRING)
-                string(REPLACE " " ";" RECORD_OUTPUT ${RECORD_STRING})
-                list(GET RECORD_OUTPUT 0 RECORD_HASH)
-
-                message(STATUS "Cloning ${SUBMODULE_URL} into ${qe_SOURCE_DIR}/${PATH}.")
-
-                execute_process(COMMAND ${GIT_EXECUTABLE} init ${PATH}
-                                WORKING_DIRECTORY ${qe_SOURCE_DIR})
-                execute_process(COMMAND ${GIT_EXECUTABLE} remote add origin ${SUBMODULE_URL}
-                                WORKING_DIRECTORY ${qe_SOURCE_DIR}/${PATH})
-                execute_process(COMMAND ${GIT_EXECUTABLE} fetch --depth 1 origin ${RECORD_HASH}
-                                WORKING_DIRECTORY ${qe_SOURCE_DIR}/${PATH}
-                                RESULT_VARIABLE GIT_FETCH_FAILED)
-                if(GIT_FETCH_FAILED)
-                    file(REMOVE_RECURSE ${qe_SOURCE_DIR}/${PATH}/.git)
-                    message(FATAL_ERROR "git fetch failed! Be sure to make ${qe_SOURCE_DIR}/${PATH} completely empty "
-                                        "(no hidden files) or removed before a re-try. "
-                                        "If this was caused by the lack of Internet access, "
-                                        "you can execute 'initialize_external_repos.sh' under QE 'TOPDIR/external' subdirectory "
-                                        "on a laptop and transfer the whole 'external' subdirectory.")
-                endif()
-
-                execute_process(COMMAND ${GIT_EXECUTABLE} checkout -b recorded_HEAD FETCH_HEAD
-                                WORKING_DIRECTORY ${qe_SOURCE_DIR}/${PATH})
+    # Validate submodule_commit_hash_records against git database when in a git checkout
+    if(IS_GIT_PROJECT AND Git_FOUND AND EXISTS "${commit_hash_file}")
+        execute_process(COMMAND ${GIT_EXECUTABLE} ls-tree HEAD ${PATH}
+                        OUTPUT_VARIABLE DATABASE_STRING
+                        WORKING_DIRECTORY ${qe_SOURCE_DIR}
+                        OUTPUT_STRIP_TRAILING_WHITESPACE)
+        string(REGEX REPLACE "[ \t]+" ";" DATABASE_OUTPUT "${DATABASE_STRING}")
+        list(LENGTH DATABASE_OUTPUT _db_len)
+        if(_db_len GREATER 2)
+            list(GET DATABASE_OUTPUT 2 DATABASE_HASH)
+            if(NOT DATABASE_HASH STREQUAL RECORD_HASH)
+                message(FATAL_ERROR "If you are a user, please file a bug report! "
+                                    "If you are a developer, probably submodule '${SUBMODULE_NAME}' is being touched. "
+                                    "Inconsistent submodule commit hashes have been detected.\n"
+                                    "  ${DATABASE_HASH} from repo data base.\n"
+                                    "  ${RECORD_HASH} from 'submodule_commit_hash_records' file.\n")
             endif()
-        else()
-          message(FATAL_ERROR "Failed to handle submodule '${SUBMODULE_NAME}'!")
         endif()
+    endif()
+
+    # Check if the submodule directory already contains source files (works for bundled tarballs without .git)
+    file(GLOB _submodule_entries "${submodule_dir}/*")
+    if(_submodule_entries)
+        if(NOT EXISTS "${submodule_dir}/.git")
+            message(STATUS "Found populated external directory ${submodule_dir}; skipping submodule fetch.")
+            return()
+        endif()
+        if(NOT QE_AUTO_SUBMODULE_UPDATE OR NOT Git_FOUND)
+            return()
+        endif()
+        if(RECORD_HASH)
+            execute_process(COMMAND ${GIT_EXECUTABLE} -C "${submodule_dir}" rev-parse HEAD
+                            OUTPUT_VARIABLE CURRENT_HASH
+                            OUTPUT_STRIP_TRAILING_WHITESPACE
+                            ERROR_QUIET)
+            if(CURRENT_HASH STREQUAL RECORD_HASH)
+                return()
+            endif()
+        endif()
+    endif()
+
+    if(NOT QE_AUTO_SUBMODULE_UPDATE)
+        message(FATAL_ERROR
+            "External component '${SUBMODULE_NAME}' is not populated at '${submodule_dir}' "
+            "and QE_AUTO_SUBMODULE_UPDATE=OFF.\n"
+            "Pre-populate it via 'external/initialize_external_repos.sh ${SUBMODULE_NAME}', "
+            "unpack its sources into '${submodule_dir}', or use an external installation "
+            "(-DQE_<PKG>_INTERNAL=OFF).")
+    endif()
+
+    set(_init_script "${qe_SOURCE_DIR}/${SUBMODULE_UPPER_DIR}/initialize_external_repos.sh")
+    if(NOT EXISTS "${_init_script}")
+        message(FATAL_ERROR "Failed to find '${_init_script}' to initialize '${SUBMODULE_NAME}'!")
+    endif()
+
+    find_program(_qe_sh_exe sh)
+    if(NOT _qe_sh_exe)
+        message(FATAL_ERROR "A POSIX shell (sh) is required to run '${_init_script}' for '${SUBMODULE_NAME}'.")
+    endif()
+
+    execute_process(COMMAND ${_qe_sh_exe} "${_init_script}" "${SUBMODULE_NAME}"
+                    WORKING_DIRECTORY "${qe_SOURCE_DIR}"
+                    RESULT_VARIABLE _submod_rc)
+    if(_submod_rc)
+        message(FATAL_ERROR "Failed to initialize external component '${SUBMODULE_NAME}' (exit code ${_submod_rc}).")
     endif()
 endfunction(qe_git_submodule_update)
 
