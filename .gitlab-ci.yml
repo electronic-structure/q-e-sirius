@@ -127,7 +127,7 @@ package:release-tarball:
       fi
       REF="${CI_COMMIT_TAG:-${CI_COMMIT_SHORT_SHA}}"
       PREFIX="qe-${REF}"
-      tar --exclude-vcs --exclude="./${PREFIX}.tar.gz" \
+      tar --exclude=.git --exclude="./${PREFIX}.tar.gz" \
           --transform "s,^\.,${PREFIX}," \
           -czf "${PREFIX}.tar.gz" .
       ls -lh "${PREFIX}.tar.gz"
