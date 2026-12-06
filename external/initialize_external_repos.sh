@@ -42,6 +42,22 @@ is_dir_nonempty() {
   [ -d "$1" ] && [ -n "$(ls -A "$1" 2>/dev/null)" ]
 }
 
+# Return 0 if the submodule has uncommitted changes or is on a local branch
+# (not detached HEAD), so automatic updates never clobber developer work.
+has_local_work() {
+  _dir=$1
+  if [ -n "$(git -C "${_dir}" status --porcelain 2>/dev/null || true)" ]; then
+    echo "WARNING: '${SUBMODULE_NAME}' has uncommitted local changes; skipping automatic update." >&2
+    return 0
+  fi
+  _branch=$(git -C "${_dir}" symbolic-ref -q --short HEAD 2>/dev/null || true)
+  if [ -n "${_branch}" ]; then
+    echo "WARNING: '${SUBMODULE_NAME}' is on local branch '${_branch}' (recorded: ${RECORD_HASH}); skipping automatic update." >&2
+    return 0
+  fi
+  return 1
+}
+
 init_component() {
   SUBMODULE_NAME=$1
   SUBMODULE_REL="external/${SUBMODULE_NAME}"
@@ -67,6 +83,9 @@ init_component() {
         echo "Submodule '${SUBMODULE_NAME}' is already at recorded commit ${RECORD_HASH}."
         return 0
       fi
+      if has_local_work "${SUBMODULE_DIR}"; then
+        return 0
+      fi
     fi
 
     require_git
@@ -87,6 +106,9 @@ init_component() {
     CURRENT_HASH=$(git -C "${SUBMODULE_DIR}" rev-parse HEAD 2>/dev/null || true)
     if [ "${CURRENT_HASH}" = "${RECORD_HASH}" ]; then
       echo "External component '${SUBMODULE_NAME}' is already at recorded commit ${RECORD_HASH}."
+      return 0
+    fi
+    if has_local_work "${SUBMODULE_DIR}"; then
       return 0
     fi
     echo "Updating '${SUBMODULE_NAME}' from ${CURRENT_HASH} to ${RECORD_HASH}..."
