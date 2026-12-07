@@ -174,7 +174,7 @@ CONTAINS
     !
     ! Calculate beta-functions vkb for a given k+q point.
     !
-    CALL init_us_2 (n, igk_k(1,ikq), xk(1,ikq), vkb, .true.)
+    CALL init_us_2 (n, igk_k(1,ikq), xk(1,ikq), vkb)
     !
     ! Compute the product of the beta-functions vkb with the functions psi
     ! at point k+q, and put the result in becp%k.
