@@ -97,6 +97,47 @@ docs:helpdoc-strict:
       - "**/INPUT_*.xml"
 
 
+# Build a self-contained release tarball with core submodules bundled (no .git),
+# so standard builds work offline without requiring git. Optional plugins remain
+# excluded and can be fetched on demand when enabled.
+package:release-tarball:
+  tags: [gitlab-org-docker]
+  image: ubuntu:24.04
+  variables:
+    DEBIAN_FRONTEND: "noninteractive"
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$BUILD_RELEASE_TARBALL == "true"'
+  script:
+    - apt-get -qq update
+    - apt-get -qq install -y ca-certificates git tar gzip
+    - |
+      set -eu
+      (cd external && git ls-tree HEAD . | awk '$1 == "160000" { print $3, $4 }') > /tmp/expected_hashes
+      diff -u external/submodule_commit_hash_records /tmp/expected_hashes
+    - ./external/initialize_external_repos.sh --core
+    - |
+      set -eu
+      # libMBD requires cmake/libMBDVersionTag.cmake when .git is stripped from a release tarball
+      if MBD_TAG=$(git -C external/mbd describe --tags 2>/dev/null); then
+        printf 'set(VERSION_TAG "%s")\n' "${MBD_TAG}" > external/mbd/cmake/libMBDVersionTag.cmake
+      else
+        MBD_HASH=$(git -C external/mbd rev-parse --short HEAD)
+        printf 'set(VERSION_TAG "%s")\nset(RUN_TAG_EXTRACTION_FAIL 1)\n' "${MBD_HASH}" > external/mbd/cmake/libMBDVersionTag.cmake
+      fi
+      REF="${CI_COMMIT_TAG:-${CI_COMMIT_SHORT_SHA}}"
+      PREFIX="qe-${REF}"
+      tar --exclude=.git --exclude="./${PREFIX}.tar.gz" \
+          --transform "s,^\.,${PREFIX}," \
+          -czf "${PREFIX}.tar.gz" .
+      ls -lh "${PREFIX}.tar.gz"
+  artifacts:
+    name: "qe-release-tarball-$CI_COMMIT_REF_SLUG"
+    expire_in: 4 weeks
+    paths:
+      - "qe-*.tar.gz"
+
+
 # Soft, non-blocking check that version strings (CMakeLists.txt,
 # configure.ac, Doc/*.tex, Doc/release-notes, ...) haven't drifted from
 # include/qe_version.h -- see dev-tools/version-update-checklist.md.

@@ -112,6 +112,8 @@ option(QE_FFTW_INTERNAL
     "enable internal reference fftw" OFF)
 set(QE_ENABLE_SANITIZER "none" CACHE STRING "none,asan,ubsan,tsan,msan")
 set(QE_ENABLE_PLUGINS "" CACHE STRING "Semicolon-separated list of plugins")
+option(QE_AUTO_SUBMODULE_UPDATE
+    "automatically initialize/update missing git submodules" ON)
 set (QE_EXTRA_DEFINITIONS "" CACHE STRING "Semicolon-separated list of extra global definitions")
 option(QE_ENABLE_FOX
     "enable XML I/O via Fox library" OFF)
@@ -491,11 +493,15 @@ endif(QE_ENABLE_MPI)
 ###########################################################
 # Git
 ###########################################################
-find_package(Git 2.13 REQUIRED)
+find_package(Git 2.13 QUIET)
 if(EXISTS ${qe_SOURCE_DIR}/.git)
   message(STATUS "Source files are cloned from a git repository.")
   set(IS_GIT_PROJECT 1)
-  include(GitInfo)
+  if(Git_FOUND)
+    include(GitInfo)
+  else()
+    message(STATUS "Git (>= 2.13) not found; skipping git revision info.")
+  endif()
 else()
   message(STATUS "Source files are not cloned from a git repository.")
 endif()
