@@ -1,0 +1,682 @@
+--------------------------------------------------------------------------
+Ignoring value for oob_tcp_if_exclude on worker7395 (10.250.112.0/20: Did not find interface matching this subnet).
+(You can safely ignore this message.)
+--------------------------------------------------------------------------
+
+     Program PHONON v.8.0dev starts on 28Aug2026 at 15:32:34 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     1 processors
+
+     MPI processes distributed on     1 nodes
+     1516715 MiB available memory on the printing compute node when the environment starts
+
+     Waiting for input...
+     Reading input from standard input
+
+
+     Dynamical matrices for q-points given in input
+     (   1q-points):
+       N         xq(1)         xq(2)         xq(3) 
+       1   0.000000000   0.000000000   0.000000000
+
+     Reading xml data from directory:
+
+     ../../tempdir/fe_nc_mag.save/
+
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PZ
+                           (   1   1   0   0   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         161     161     61                 3013     3013     677
+
+     Using Slab Decomposition
+
+
+     Check: negative core charge=   -0.000068
+     Reading collected, re-writing distributed wavefunctions in ../../tempdir/
+
+     Phonon calculation in the non-collinear magnetic case;
+     please cite A. Urru and A. Dal Corso, Phys. Rev. B 100,
+     045115 (2019) for the theoretical background.
+
+     Number and degeneracy of irreps per q-point
+       N         xq(1)         xq(2)         xq(3)   N irreps
+       1   0.000000000   0.000000000   0.000000000       4
+        1   1   2   2
+
+     Calculation of q =    0.0000000   0.0000000   0.0000000
+
+     G-vector sticks info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Sum         161     161     61                 3013     3013     677
+
+     Using Slab Decomposition
+
+
+     Title: 
+     Gamma phonons of a noncollinear magnetic metal (Fermi energy shift, nsolv =
+
+
+     bravais-lattice index     =            6
+     lattice parameter (alat)  =       5.0000  a.u.
+     unit-cell volume          =     250.0000 (a.u.)^3
+     number of atoms/cell      =            2
+     number of atomic types    =            1
+     number of electrons       =        16.00
+     number of Kohn-Sham states=           24
+     kinetic-energy cutoff     =      20.0000  Ry
+     charge density cutoff     =      80.0000  Ry
+     Exchange-correlation= PZ
+                           (   1   1   0   0   0   0   0)
+     Noncollinear calculation without spin-orbit
+
+
+     celldm(1)=   5.000000  celldm(2)=   0.000000  celldm(3)=   2.000000
+     celldm(4)=   0.000000  celldm(5)=   0.000000  celldm(6)=   0.000000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (   1.000000   0.000000   0.000000 )  
+               a(2) = (   0.000000   1.000000   0.000000 )  
+               a(3) = (   0.000000   0.000000   2.000000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = (  1.000000  0.000000  0.000000 )  
+               b(2) = (  0.000000  1.000000  0.000000 )  
+               b(3) = (  0.000000  0.000000  0.500000 )  
+
+
+     PseudoPot. # 1 for Fe read from file:
+     ../../pseudo/Fe.pz-n-nc.UPF
+     MD5 check sum: b53d05d746dd35482e835e46ea0c6b54
+     Pseudo is Norm-conserving + core correction, Zval =  8.0
+     Generated using "atomic" code by A. Dal Corso  v.5.0.99 svn rev. 10869
+     Using radial grid of 1191 points,  2 beta functions with: 
+                l(1) =   1
+                l(2) =   2
+
+     atomic species   valence    mass     pseudopotential
+     Fe                8.00    55.84700     Fe( 1.00)
+
+      8 Sym. Ops. (no inversion) found
+
+
+
+   Cartesian axes
+
+     site n.     atom                  positions (alat units)
+         1        Fe     tau(   1) = (   0.0000000   0.0000000   0.0000000  )
+         2        Fe     tau(   2) = (   0.0000000   0.0000000   0.9000000  )
+
+     number of k points=    12  Marzari-Vanderbilt smearing, width (Ry)=  0.0300
+                       cart. coord. in units 2pi/alat
+        k(    1) = (   0.0000000   0.0000000   0.0000000), wk =   0.1250000
+        k(    2) = (  -0.0000000  -0.0000000  -0.0000000), wk =   0.0000000
+        k(    3) = (   0.0000000   0.0000000  -0.2500000), wk =   0.1250000
+        k(    4) = (  -0.0000000  -0.0000000   0.2500000), wk =   0.0000000
+        k(    5) = (   0.0000000  -0.5000000   0.0000000), wk =   0.2500000
+        k(    6) = (  -0.0000000   0.5000000  -0.0000000), wk =   0.0000000
+        k(    7) = (   0.0000000  -0.5000000  -0.2500000), wk =   0.2500000
+        k(    8) = (  -0.0000000   0.5000000   0.2500000), wk =   0.0000000
+        k(    9) = (  -0.5000000  -0.5000000   0.0000000), wk =   0.1250000
+        k(   10) = (   0.5000000   0.5000000  -0.0000000), wk =   0.0000000
+        k(   11) = (  -0.5000000  -0.5000000  -0.2500000), wk =   0.1250000
+        k(   12) = (   0.5000000   0.5000000   0.2500000), wk =   0.0000000
+
+     Dense  grid:     3013 G-vectors     FFT dimensions: (  15,  15,  30)
+
+     Estimated max dynamical RAM per process >       5.04 MB
+
+     Check: negative core charge=   -0.000068
+
+     The potential is recalculated from file :
+     ../../tempdir/_ph0/fe_nc_mag.save/charge-density
+
+     Starting wfcs are   36 atomic wfcs
+
+     Band Structure Calculation
+     Davidson diagonalization with overlap
+
+     ethr =  6.25E-11,  avg # of iterations = 13.0
+
+     total cpu time spent up to now is        0.8 secs
+
+     End of band structure calculation
+
+          k = 0.0000 0.0000 0.0000 (   371 PWs)   bands (ev):
+
+    -0.2187  -0.2187   3.8404   3.8404   7.0583   7.0583   7.9960   7.9960
+     8.3513   8.3513  10.5253  10.5253  11.8380  11.8380  11.8380  11.8380
+    14.6352  14.6352  14.6352  14.6352  15.0098  15.0098  16.0980  16.0980
+
+          k =-0.0000-0.0000-0.0000 (   371 PWs)   bands (ev):
+
+    -0.2187  -0.2187   3.8404   3.8404   7.0583   7.0583   7.9960   7.9960
+     8.3513   8.3513  10.5253  10.5253  11.8380  11.8380  11.8380  11.8380
+    14.6352  14.6352  14.6352  14.6352  15.0098  15.0098  16.0980  16.0980
+
+          k = 0.0000 0.0000-0.2500 (   382 PWs)   bands (ev):
+
+     0.4599   0.4599   2.0480   2.0480   7.2003   7.2003   7.8676   7.8676
+     8.6649   8.6650   9.2008   9.2008  10.0914  10.0914  10.0914  10.0914
+    13.8892  13.8892  13.8892  13.8892  14.0574  14.0574  16.8380  16.8380
+
+          k =-0.0000-0.0000 0.2500 (   382 PWs)   bands (ev):
+
+     0.4599   0.4599   2.0480   2.0480   7.2003   7.2003   7.8676   7.8676
+     8.6649   8.6650   9.2008   9.2008  10.0914  10.0914  10.0914  10.0914
+    13.8892  13.8892  13.8892  13.8892  14.0574  14.0574  16.8380  16.8380
+
+          k = 0.0000-0.5000 0.0000 (   388 PWs)   bands (ev):
+
+     3.6951   3.6951   6.2611   6.2611   6.7381   6.7381   7.8348   7.8348
+     8.1236   8.1236  10.1488  10.1488  10.2173  10.2173  10.7724  10.7724
+    10.8819  10.8819  11.7590  11.7590  12.1287  12.1287  13.2360  13.2360
+
+          k =-0.0000 0.5000-0.0000 (   388 PWs)   bands (ev):
+
+     3.6951   3.6951   6.2611   6.2611   6.7381   6.7381   7.8348   7.8348
+     8.1236   8.1236  10.1488  10.1488  10.2173  10.2173  10.7724  10.7724
+    10.8819  10.8819  11.7590  11.7590  12.1287  12.1287  13.2360  13.2360
+
+          k = 0.0000-0.5000-0.2500 (   380 PWs)   bands (ev):
+
+     4.3534   4.3534   5.9742   5.9742   6.7388   6.7388   7.9005   7.9005
+     8.9495   8.9495   9.6388   9.6388  10.9756  10.9756  11.2925  11.2925
+    11.5183  11.5183  11.6048  11.6048  12.4894  12.4894  13.5059  13.5059
+
+          k =-0.0000 0.5000 0.2500 (   380 PWs)   bands (ev):
+
+     4.3534   4.3534   5.9742   5.9742   6.7388   6.7388   7.9005   7.9005
+     8.9495   8.9495   9.6388   9.6388  10.9756  10.9756  11.2925  11.2925
+    11.5183  11.5183  11.6048  11.6048  12.4894  12.4894  13.5059  13.5059
+
+          k =-0.5000-0.5000 0.0000 (   356 PWs)   bands (ev):
+
+     7.8104   7.8104   8.2375   8.2375   9.2993   9.2993   9.2993   9.2993
+    10.8347  10.8347  10.8347  10.8347  11.1891  11.1891  12.9194  12.9194
+    12.9194  12.9194  14.3200  14.3200  14.3200  14.3200  14.3379  14.3379
+
+          k = 0.5000 0.5000-0.0000 (   356 PWs)   bands (ev):
+
+     7.8104   7.8104   8.2375   8.2375   9.2993   9.2993   9.2993   9.2993
+    10.8347  10.8347  10.8347  10.8347  11.1891  11.1891  12.9194  12.9194
+    12.9194  12.9194  14.3200  14.3200  14.3200  14.3200  14.3379  14.3379
+
+          k =-0.5000-0.5000-0.2500 (   368 PWs)   bands (ev):
+
+     8.4449   8.4449   8.7583   8.7583   8.7583   8.7583   9.0878   9.0878
+     9.2668   9.2668  11.0163  11.0163  11.1445  11.1445  11.1445  11.1445
+    12.4215  12.4215  12.4215  12.4215  14.7213  14.7213  14.7213  14.7213
+
+          k = 0.5000 0.5000 0.2500 (   368 PWs)   bands (ev):
+
+     8.4449   8.4449   8.7583   8.7583   8.7583   8.7583   9.0878   9.0878
+     9.2668   9.2668  11.0163  11.0163  11.1445  11.1445  11.1445  11.1445
+    12.4215  12.4215  12.4215  12.4215  14.7213  14.7213  14.7213  14.7213
+
+     the Fermi energy is    11.4562 ev
+
+     Writing config to output data dir ../../tempdir/_ph0/fe_nc_mag.save/ :
+     XML data file
+
+     Gamma phonons of a noncollinear magnetic metal (Fermi energy shift, nsolv =
+
+     bravais-lattice index     =            6
+     lattice parameter (alat)  =       5.0000  a.u.
+     unit-cell volume          =     250.0000 (a.u.)^3
+     number of atoms/cell      =            2
+     number of atomic types    =            1
+     kinetic-energy cut-off    =      20.0000  Ry
+     charge density cut-off    =      80.0000  Ry
+     convergence threshold     =      1.0E-12
+     beta                      =       0.7000
+     number of iterations used =            4
+     Exchange-correlation= PZ
+                           (   1   1   0   0   0   0   0)
+     Noncollinear calculation without spin-orbit
+
+     celldm(1)=    5.00000  celldm(2)=    0.00000  celldm(3)=    2.00000
+     celldm(4)=    0.00000  celldm(5)=    0.00000  celldm(6)=    0.00000
+
+     crystal axes: (cart. coord. in units of alat)
+               a(1) = (  1.0000  0.0000  0.0000 )  
+               a(2) = (  0.0000  1.0000  0.0000 )  
+               a(3) = (  0.0000  0.0000  2.0000 )  
+
+     reciprocal axes: (cart. coord. in units 2 pi/alat)
+               b(1) = (  1.0000  0.0000  0.0000 )  
+               b(2) = (  0.0000  1.0000  0.0000 )  
+               b(3) = (  0.0000  0.0000  0.5000 )  
+
+
+     Atoms inside the unit cell: 
+
+     Cartesian axes
+
+     site n.  atom      mass           positions (alat units)
+        1  Fe     55.8470   tau(    1) = (    0.00000    0.00000    0.00000  )
+        2  Fe     55.8470   tau(    2) = (    0.00000    0.00000    0.90000  )
+
+     Computing dynamical matrix for 
+                    q = (   0.0000000   0.0000000   0.0000000 )
+
+      8 Sym.Ops. (no q -> -q+G )
+
+
+     G cutoff =   50.6606  (   3013 G-vectors)     FFT grid: ( 15, 15, 30)
+
+     number of k points=    12  Marzari-Vanderbilt smearing, width (Ry)=  0.0300
+                       cart. coord. in units 2pi/alat
+        k(    1) = (   0.0000000   0.0000000   0.0000000), wk =   0.1250000
+        k(    2) = (  -0.0000000  -0.0000000  -0.0000000), wk =   0.0000000
+        k(    3) = (   0.0000000   0.0000000  -0.2500000), wk =   0.1250000
+        k(    4) = (  -0.0000000  -0.0000000   0.2500000), wk =   0.0000000
+        k(    5) = (   0.0000000  -0.5000000   0.0000000), wk =   0.2500000
+        k(    6) = (  -0.0000000   0.5000000  -0.0000000), wk =   0.0000000
+        k(    7) = (   0.0000000  -0.5000000  -0.2500000), wk =   0.2500000
+        k(    8) = (  -0.0000000   0.5000000   0.2500000), wk =   0.0000000
+        k(    9) = (  -0.5000000  -0.5000000   0.0000000), wk =   0.1250000
+        k(   10) = (   0.5000000   0.5000000  -0.0000000), wk =   0.0000000
+        k(   11) = (  -0.5000000  -0.5000000  -0.2500000), wk =   0.1250000
+        k(   12) = (   0.5000000   0.5000000   0.2500000), wk =   0.0000000
+
+     PseudoPot. # 1 for Fe read from file:
+     ../../pseudo/Fe.pz-n-nc.UPF
+     MD5 check sum: b53d05d746dd35482e835e46ea0c6b54
+     Pseudo is Norm-conserving + core correction, Zval =  8.0
+     Generated using "atomic" code by A. Dal Corso  v.5.0.99 svn rev. 10869
+     Using radial grid of 1191 points,  2 beta functions with: 
+                l(1) =   1
+                l(2) =   2
+
+     Mode symmetry, C_4v (4mm)  point group:
+
+
+     Atomic displacements:
+     There are    4 irreducible representations
+
+     Representation     1      1 modes -  To be done
+
+     Representation     2      1 modes -  To be done
+
+     Representation     3      2 modes -  To be done
+
+     Representation     4      2 modes -  To be done
+
+
+
+     Alpha used in Ewald sum =   0.8000
+     PHONON       :      0.80s CPU      0.91s WALL
+
+
+
+     Representation #   1 mode #   1
+
+     Self-consistent Calculation
+
+     Pert. #  1: Fermi energy shift (Ry) =     6.1217E-02     2.5825E-16
+
+      iter #   1 total cpu time :     1.3 secs   av.it.:   8.7
+      thresh= 1.000E-02 alpha_mix =  0.700 |ddv_scf|^2 =  1.083E-04
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.7161E-01     6.3273E-14
+
+      iter #   2 total cpu time :     1.9 secs   av.it.:  12.7
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  5.376E-03
+
+     Pert. #  1: Fermi energy shift (Ry) =    -3.0846E-01     3.7411E-15
+
+      iter #   3 total cpu time :     2.4 secs   av.it.:  12.0
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  1.313E-03
+
+     Pert. #  1: Fermi energy shift (Ry) =    -3.0625E-02    -1.8429E-13
+
+      iter #   4 total cpu time :     2.9 secs   av.it.:  11.8
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  1.988E-07
+
+     Pert. #  1: Fermi energy shift (Ry) =    -5.6550E-02    -2.6008E-13
+
+      iter #   5 total cpu time :     3.4 secs   av.it.:  12.2
+      thresh= 4.459E-05 alpha_mix =  0.700 |ddv_scf|^2 =  1.881E-07
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.9412E-02     4.5905E-16
+
+      iter #   6 total cpu time :     3.9 secs   av.it.:  11.2
+      thresh= 4.338E-05 alpha_mix =  0.700 |ddv_scf|^2 =  3.538E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.6454E-02    -2.3908E-15
+
+      iter #   7 total cpu time :     4.4 secs   av.it.:  11.8
+      thresh= 5.948E-06 alpha_mix =  0.700 |ddv_scf|^2 =  1.570E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.7795E-02     1.6761E-16
+
+      iter #   8 total cpu time :     4.8 secs   av.it.:  10.8
+      thresh= 3.962E-06 alpha_mix =  0.700 |ddv_scf|^2 =  1.409E-11
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.7789E-02     1.7458E-16
+
+      iter #   9 total cpu time :     5.3 secs   av.it.:  12.0
+      thresh= 3.754E-07 alpha_mix =  0.700 |ddv_scf|^2 =  8.464E-12
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.7812E-02     1.8850E-16
+
+      iter #  10 total cpu time :     5.8 secs   av.it.:  10.3
+      thresh= 2.909E-07 alpha_mix =  0.700 |ddv_scf|^2 =  1.020E-12
+
+     Pert. #  1: Fermi energy shift (Ry) =    -4.7784E-02     1.5684E-16
+
+      iter #  11 total cpu time :     6.3 secs   av.it.:  11.3
+      thresh= 1.010E-07 alpha_mix =  0.700 |ddv_scf|^2 =  2.187E-15
+
+     End of self-consistent calculation
+
+     Convergence has been achieved 
+
+
+     Representation #   2 mode #   2
+
+     Self-consistent Calculation
+
+     Pert. #  1: Fermi energy shift (Ry) =    -6.1214E-02    -4.9794E-16
+
+      iter #   1 total cpu time :     6.7 secs   av.it.:   8.7
+      thresh= 1.000E-02 alpha_mix =  0.700 |ddv_scf|^2 =  1.083E-04
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.7156E-01    -4.5174E-14
+
+      iter #   2 total cpu time :     7.2 secs   av.it.:  12.7
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  5.376E-03
+
+     Pert. #  1: Fermi energy shift (Ry) =     3.0850E-01     3.1054E-15
+
+      iter #   3 total cpu time :     7.7 secs   av.it.:  12.0
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  1.313E-03
+
+     Pert. #  1: Fermi energy shift (Ry) =     3.0630E-02     6.9389E-14
+
+      iter #   4 total cpu time :     8.2 secs   av.it.:  11.8
+      thresh= 1.041E-03 alpha_mix =  0.700 |ddv_scf|^2 =  1.988E-07
+
+     Pert. #  1: Fermi energy shift (Ry) =     5.6552E-02     7.4872E-14
+
+      iter #   5 total cpu time :     8.8 secs   av.it.:  12.2
+      thresh= 4.459E-05 alpha_mix =  0.700 |ddv_scf|^2 =  1.881E-07
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.9415E-02    -6.0723E-16
+
+      iter #   6 total cpu time :     9.2 secs   av.it.:  11.2
+      thresh= 4.337E-05 alpha_mix =  0.700 |ddv_scf|^2 =  3.538E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.6458E-02     2.4265E-15
+
+      iter #   7 total cpu time :     9.7 secs   av.it.:  11.8
+      thresh= 5.948E-06 alpha_mix =  0.700 |ddv_scf|^2 =  1.569E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.7798E-02    -4.3237E-16
+
+      iter #   8 total cpu time :    10.2 secs   av.it.:  10.8
+      thresh= 3.961E-06 alpha_mix =  0.700 |ddv_scf|^2 =  1.409E-11
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.7793E-02    -3.7558E-16
+
+      iter #   9 total cpu time :    10.7 secs   av.it.:  12.0
+      thresh= 3.754E-07 alpha_mix =  0.700 |ddv_scf|^2 =  8.444E-12
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.7815E-02    -4.6200E-16
+
+      iter #  10 total cpu time :    11.2 secs   av.it.:  10.3
+      thresh= 2.906E-07 alpha_mix =  0.700 |ddv_scf|^2 =  1.021E-12
+
+     Pert. #  1: Fermi energy shift (Ry) =     4.7787E-02    -4.0532E-16
+
+      iter #  11 total cpu time :    11.6 secs   av.it.:  11.3
+      thresh= 1.011E-07 alpha_mix =  0.700 |ddv_scf|^2 =  2.216E-15
+
+     End of self-consistent calculation
+
+     Convergence has been achieved 
+
+
+     Representation #   3 modes #   3   4
+
+     Self-consistent Calculation
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   1 total cpu time :    12.4 secs   av.it.:   7.4
+      thresh= 1.000E-02 alpha_mix =  0.700 |ddv_scf|^2 =  8.621E-08
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   2 total cpu time :    13.5 secs   av.it.:  14.2
+      thresh= 2.936E-05 alpha_mix =  0.700 |ddv_scf|^2 =  2.278E-08
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   3 total cpu time :    14.7 secs   av.it.:  14.1
+      thresh= 1.509E-05 alpha_mix =  0.700 |ddv_scf|^2 =  1.215E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   4 total cpu time :    15.8 secs   av.it.:  13.8
+      thresh= 3.486E-06 alpha_mix =  0.700 |ddv_scf|^2 =  4.257E-11
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   5 total cpu time :    16.9 secs   av.it.:  14.6
+      thresh= 6.524E-07 alpha_mix =  0.700 |ddv_scf|^2 =  8.629E-13
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   6 total cpu time :    18.1 secs   av.it.:  14.6
+      thresh= 9.289E-08 alpha_mix =  0.700 |ddv_scf|^2 =  9.629E-14
+
+     End of self-consistent calculation
+
+     Convergence has been achieved 
+
+
+     Representation #   4 modes #   5   6
+
+     Self-consistent Calculation
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   1 total cpu time :    18.8 secs   av.it.:   7.4
+      thresh= 1.000E-02 alpha_mix =  0.700 |ddv_scf|^2 =  8.620E-08
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   2 total cpu time :    20.0 secs   av.it.:  14.2
+      thresh= 2.936E-05 alpha_mix =  0.700 |ddv_scf|^2 =  2.278E-08
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   3 total cpu time :    21.1 secs   av.it.:  14.1
+      thresh= 1.509E-05 alpha_mix =  0.700 |ddv_scf|^2 =  1.215E-09
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   4 total cpu time :    22.2 secs   av.it.:  13.8
+      thresh= 3.486E-06 alpha_mix =  0.700 |ddv_scf|^2 =  4.257E-11
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   5 total cpu time :    23.4 secs   av.it.:  14.6
+      thresh= 6.524E-07 alpha_mix =  0.700 |ddv_scf|^2 =  8.628E-13
+
+     Pert. #  1: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+     Pert. #  2: Fermi energy shift (Ry) =     0.0000E+00     0.0000E+00
+
+      iter #   6 total cpu time :    24.6 secs   av.it.:  14.6
+      thresh= 9.289E-08 alpha_mix =  0.700 |ddv_scf|^2 =  9.628E-14
+
+     End of self-consistent calculation
+
+     Convergence has been achieved 
+
+     Number of q in the star =    1
+     List of q in the star:
+          1   0.000000000   0.000000000   0.000000000
+
+     Diagonalizing the dynamical matrix
+
+     q = (    0.000000000   0.000000000   0.000000000 ) 
+
+ **************************************************************************
+     freq (    1) =      -0.281007 [THz] =      -9.373395 [cm-1]
+     freq (    2) =      -0.277562 [THz] =      -9.258487 [cm-1]
+     freq (    3) =      -0.277562 [THz] =      -9.258487 [cm-1]
+     freq (    4) =       9.101671 [THz] =     303.599065 [cm-1]
+     freq (    5) =       9.101671 [THz] =     303.599065 [cm-1]
+     freq (    6) =      15.412102 [THz] =     514.092382 [cm-1]
+ **************************************************************************
+
+     Mode symmetry, C_4v (4mm)  [C_4 (4)    ] magnetic point group:
+
+     freq (   1-   1) =         -9.4  [cm-1]   --> A_1  G_1 D_1    I+R
+     freq (   2-   3) =         -9.3  [cm-1]   --> E    G_5 D_5    I+R
+     freq (   4-   5) =        303.6  [cm-1]   --> E    G_5 D_5    I+R
+     freq (   6-   6) =        514.1  [cm-1]   --> A_1  G_1 D_1    I+R
+
+     init_run     :      0.01s CPU      0.01s WALL (       1 calls)
+     electrons    :      0.71s CPU      0.75s WALL (       1 calls)
+
+     Called by init_run:
+     wfcinit      :      0.00s CPU      0.00s WALL (       1 calls)
+     potinit      :      0.00s CPU      0.00s WALL (       1 calls)
+     hinit0       :      0.01s CPU      0.01s WALL (       1 calls)
+
+     Called by electrons:
+     c_bands      :      0.71s CPU      0.75s WALL (       1 calls)
+     v_of_rho     :      0.00s CPU      0.00s WALL (       2 calls)
+
+     Called by c_bands:
+     init_us_2    :      0.02s CPU      0.03s WALL (     504 calls)
+     cegterg      :      0.62s CPU      0.65s WALL (      12 calls)
+
+     Called by *egterg:
+     cdiaghg      :      0.13s CPU      0.14s WALL (     168 calls)
+     h_psi        :     17.60s CPU     18.52s WALL (   10004 calls)
+     g_psi        :      0.00s CPU      0.00s WALL (     156 calls)
+
+     Called by h_psi:
+     h_psi:calbec :      0.30s CPU      0.31s WALL (   10004 calls)
+     vloc_psi     :     16.94s CPU     17.83s WALL (   10004 calls)
+     add_vuspsi   :      0.26s CPU      0.27s WALL (   10004 calls)
+
+     General routines
+     calbec       :      0.30s CPU      0.32s WALL (   10400 calls)
+     fft          :      0.01s CPU      0.01s WALL (     294 calls)
+     ffts         :      0.03s CPU      0.03s WALL (     976 calls)
+     fftw         :     16.08s CPU     17.04s WALL (  606600 calls)
+     davcio       :      0.10s CPU      0.25s WALL (    2708 calls)
+
+     Parallel routines
+
+     PHONON       :     22.81s CPU     24.60s WALL
+
+     INITIALIZATION: 
+     phq_setup    :      0.01s CPU      0.02s WALL (       1 calls)
+     phq_init     :      0.01s CPU      0.02s WALL (       1 calls)
+
+     phq_init     :      0.01s CPU      0.02s WALL (       1 calls)
+     set_drhoc    :      0.00s CPU      0.00s WALL (       3 calls)
+     init_vloc    :      0.01s CPU      0.01s WALL (       2 calls)
+     init_us_1    :      0.00s CPU      0.00s WALL (       2 calls)
+     init_us_2    :      0.02s CPU      0.03s WALL (     504 calls)
+
+     DYNAMICAL MATRIX:
+     dynmat0      :      0.01s CPU      0.02s WALL (       1 calls)
+     dynmat_us    :      0.01s CPU      0.01s WALL (       1 calls)
+     d2ionq       :      0.00s CPU      0.00s WALL (       1 calls)
+     dynmatcc     :      0.00s CPU      0.00s WALL (       1 calls)
+     phqscf       :     22.01s CPU     23.68s WALL (       1 calls)
+     dynmatrix    :      0.00s CPU      0.00s WALL (       1 calls)
+
+     phqscf       :     22.01s CPU     23.68s WALL (       1 calls)
+     solve_linter :     21.98s CPU     23.59s WALL (       4 calls)
+     dfpt_kernel  :     21.74s CPU     23.32s WALL (       4 calls)
+     sth_kernel   :     21.40s CPU     22.66s WALL (      68 calls)
+     h_prec       :      0.01s CPU      0.01s WALL (     408 calls)
+     apply_dpot_b :      1.16s CPU      1.30s WALL (     480 calls)
+     ortho        :      0.08s CPU      0.08s WALL (     552 calls)
+     cgsolve      :     18.48s CPU     19.46s WALL (     552 calls)
+     incdrhoscf   :      1.56s CPU      1.66s WALL (     552 calls)
+     dv_of_drho   :      0.01s CPU      0.01s WALL (      46 calls)
+     mix_pot      :      0.03s CPU      0.16s WALL (      34 calls)
+     ef_shift     :      0.00s CPU      0.01s WALL (      34 calls)
+     ef_shift_wfc :      0.00s CPU      0.01s WALL (       4 calls)
+     drhodv       :      0.03s CPU      0.04s WALL (       4 calls)
+     psymdvscf    :      0.25s CPU      0.25s WALL (      68 calls)
+     com_dvloc    :      0.00s CPU      0.00s WALL (      96 calls)
+     addcore      :      0.00s CPU      0.00s WALL (      48 calls)
+
+     dvqpsi_us    :      0.24s CPU      0.25s WALL (      72 calls)
+     dvqpsi_us_on :      0.02s CPU      0.02s WALL (      72 calls)
+
+     add_vuspsi   :      0.26s CPU      0.27s WALL (   10004 calls)
+
+
+      General routines
+     calbec       :      0.30s CPU      0.32s WALL (   10400 calls)
+     fft          :      0.01s CPU      0.01s WALL (     294 calls)
+     ffts         :      0.03s CPU      0.03s WALL (     976 calls)
+     fftw         :     16.08s CPU     17.04s WALL (  606600 calls)
+     davcio       :      0.10s CPU      0.25s WALL (    2708 calls)
+     write_rec    :      0.01s CPU      0.22s WALL (      38 calls)
+
+      Additional routines
+     ch_psi       :     18.16s CPU     19.11s WALL (    9824 calls)
+     last         :      0.84s CPU      0.89s WALL (    9824 calls)
+     Hesh         :      0.07s CPU      0.08s WALL (    9824 calls)
+     Hesh:noncoli :      0.03s CPU      0.03s WALL (    9824 calls)
+     ch_psi_all_k :      0.74s CPU      0.79s WALL (    9824 calls)
+     h_psi_bgrp   :     17.61s CPU     18.54s WALL (   10004 calls)
+     h_psi        :     17.60s CPU     18.52s WALL (   10004 calls)
+     h_psi:pot    :     17.53s CPU     18.45s WALL (   10004 calls)
+     h_psi:calbec :      0.30s CPU      0.31s WALL (   10004 calls)
+     s_psi_bgrp   :      0.08s CPU      0.08s WALL (   20200 calls)
+
+
+     PHONON       :     22.81s CPU     24.60s WALL
+
+
+   This run was terminated on:  15:32:59  28Aug2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL

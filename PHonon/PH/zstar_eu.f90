@@ -20,7 +20,7 @@ subroutine zstar_eu
   USE symme,            ONLY : symtensor
   USE wvfct,            ONLY : npwx
   USE uspp,             ONLY : okvan, vkb
-  use noncollin_module, ONLY : npol, noncolin
+  use noncollin_module, ONLY : npol, noncolin, domag
   USE wavefunctions,    ONLY : evc
   USE modes,            ONLY : u, nirr, npert
   USE qpoint,           ONLY : npwq, nksq, ikks
@@ -54,7 +54,7 @@ subroutine zstar_eu
      npw = ngk(ikk)
      npwq = npw
      weight = wk (ikk)
-     if (nksq > 1) call get_buffer (evc, lrwfc, iuwfc, ikk)
+     if (nksq > 1 .OR. (noncolin .AND. domag)) call get_buffer (evc, lrwfc, iuwfc, ikk)
      call init_us_2 (npw, igk_k(1,ikk), xk (1, ikk), vkb)
      imode0 = 0
      do irr = 1, nirr

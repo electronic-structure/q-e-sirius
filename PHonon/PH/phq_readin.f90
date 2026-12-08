@@ -545,10 +545,6 @@ SUBROUTINE phq_readin()
      END IF
   ENDIF
 
-  IF (magnetic_sym.AND.(epsil.OR.zue.or.lraman.or.elop)) &
-          CALL errore ('phq_readin', ' The phonon code with noncollinear magnetism &
-            & and electric field is not implemented', 1)
-
   IF (zue.AND..NOT.trans) CALL errore ('phq_readin', 'trans must be &
        &.t. for Zue calc.', 1)
 
@@ -742,6 +738,10 @@ SUBROUTINE phq_readin()
   !
   magnetic_sym=noncolin .AND. domag
   !
+  IF (magnetic_sym.AND.(epsil.OR.zue.or.lraman.or.elop)) &
+          CALL errore ('phq_readin', ' The phonon code with noncollinear magnetism &
+            & and electric field is not implemented', 1)
+  !
   ! init_start_grid returns .true. if a new k-point grid is set from values
   ! read from input (this happens if nk1*nk2*nk3 > 0; otherwise reset_grid
   ! returns .false., leaves the current values, read in read_file, unchanged)
@@ -818,6 +818,9 @@ SUBROUTINE phq_readin()
 
   IF (noncolin.and.(lraman.or.elop)) CALL errore('phq_readin', &
       'lraman, elop, and noncolin not programmed',1)
+
+  IF (fpol .and. noncolin .and. domag) CALL errore('phq_readin', &
+      'fpol with noncollinear magnetism is not implemented',1)
 #if defined(__CUDA)
   IF (lraman) CALL errore('phq_readin', &
           'Raman for GPU not present in this version', 1)

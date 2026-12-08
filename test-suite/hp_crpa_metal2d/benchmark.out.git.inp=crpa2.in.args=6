@@ -1,5 +1,9 @@
 
-     Program HP v.8.0dev starts on 30Oct2026 at 17:19:47 
+     Program HP v.8.0dev starts on  2Dec2026 at 17:59:25 
+        Git branch: fix_crpa_fermi_shift
+        Last git commit: 8aae2d9028a5e05d3523857c74407935fbfb3177-dirty
+        Last git commit date: Wed Dec 2 10:01:18 2026 +0000
+        Last git commit subject: Merge branch 'autok' into 'develop'
 
      This program is part of the open-source Quantum ESPRESSO suite
      for quantum simulation of materials; please cite
@@ -10,12 +14,11 @@
      in publications or presentations arising from this work. More details at
      http://www.quantum-espresso.org/quote
 
-     Parallel version (MPI), running on     4 processors
+     Parallel version (MPI), running on     1 processors
 
      MPI processes distributed on     1 nodes
-     K-points division:     npool     =       4
-     1527878 MiB available memory on the printing compute node when the environment starts
-
+     137555 MiB available memory on the printing compute node when the environment starts
+ 
 
      =---------------------------------------------------------------------------=
 
@@ -37,26 +40,27 @@
      Any further DFT definition will be discarded
      Please, verify this is what you really want
 
-
+ 
      G-vector sticks info
      --------------------
      sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
      Sum         253     253    109                17131    17131    4409
-
+ 
      Using Slab Decomposition
-
+ 
  ----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D
   The code is running with the 2D cutoff
   Please refer to:
   Sohier, T., Calandra, M., & Mauri, F. (2017), 
-  Density functional perturbation theory for gated two-dimensional heterostructures:
+  Density functional perturbation theory for gated two-dimensional heterostructu
+ res:
   Theoretical developments and application to flexural phonons in graphene.
   Physical Review B, 96(7), 75448. https://doi.org/10.1103/PhysRevB.96.075448
  ----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D
 
      Check: negative core charge=   -0.000002
      Reading collected, re-writing distributed wavefunctions
-
+ 
 
      bravais-lattice index     =             4
      lattice parameter (alat)  =        6.0202 (a.u.)
@@ -77,9 +81,9 @@
                a(3) = (  0.0000  0.0000  5.3363 )  
 
      reciprocal axes: (cart. coord. in units 2 pi/alat)
-               b(1) = (  1.0000  0.5774 -0.0000 )  
+               b(1) = (  1.0000  0.5774  0.0000 )  
                b(2) = (  0.0000  1.1547  0.0000 )  
-               b(3) = (  0.0000 -0.0000  0.1874 )  
+               b(3) = (  0.0000  0.0000  0.1874 )  
 
      Atoms inside the unit cell (Cartesian axes):
      site n.  atom      mass           positions (alat units)
@@ -103,7 +107,7 @@
      ========================================
      Reading Wannier90 checkpoint file
      Opening file MoS2.chk
-     written on 30Oct2026 at 17:17:11
+     written on  2Dec2026 at 17:47:38
      Number of bands :       6
      Number of excluded bands :      11
      Excluded bands :    1,    2,    3,    4,    5,    6,    7,    8,    9,   10,   11.
@@ -122,11 +126,11 @@
      wannier_spreads: read.
      Completed reading Wannier90 checkpoint file
      Wannier centers (alat) and spreads (alat^2)
-        -0.0000000021   -0.0000000012    0.0000000258    0.2642774234
-         0.0000000078   -0.0843562217   -0.0000000320    0.3090293792
-         0.0000000001    0.0955221187   -0.0000000121    0.3105513968
-         0.0000000036   -0.0547181624    0.0000000111    0.3177859438
-        -0.0000000146    0.0622500310    0.0000000114    0.3190519708
+         0.0000000012   -0.0000000009   -0.0000000024    0.2642773763
+         0.0000000071   -0.0843562180   -0.0000000001    0.3090293715
+        -0.0000000016    0.0955221423   -0.0000000006    0.3105514031
+        -0.0000000034   -0.0547181493    0.0000000052    0.3177858896
+        -0.0000000049    0.0622500349    0.0000000031    0.3190519398
      Writing real-space Wannier functions in collected form
      Selected bands :   12,   13,   14,   15,   16,   17.
 
@@ -217,13 +221,13 @@
         k (    8) = (   0.6666667   0.3333333   0.0000000), wk = 0.2222222
         k (    9) = (   0.6666667   0.6666667   0.0000000), wk = 0.2222222
 
-     Computing Wannier functions at k and k+q, 3 points
-       1       2       3
+     Computing Wannier functions at k and k+q, 9 points
+       1       2       3       4       5       6       7       8       9
      Done
 
 
      Total time spent up to now is:
-     HP           :      0.98s CPU      1.12s WALL
+     HP           :      2.03s CPU      2.15s WALL
 
 
      Wannier function pairs for perturbation
@@ -251,358 +255,197 @@
 
       q point #   1   Perturbation #  1
      iw =      1 , jw =      1 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     9.9999998834E-01   -3.6711144937E-20
+     Sum of drho (normalized to 1) =     9.9999998834E-01    0.0000000000E+00
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7128E-02    -1.9659E-11
+      iter #   1 total cpu time :     8.1 secs   av.it.:  45.9
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.421E-05
 
-      iter #   1 total cpu time :     2.5 secs   av.it.:  46.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.492E-05
+      iter #   2 total cpu time :    14.0 secs   av.it.:  46.8
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.519E-05
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7140E-02     2.0636E-11
+      iter #   3 total cpu time :    19.9 secs   av.it.:  46.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.788E-07
 
-      iter #   2 total cpu time :     3.8 secs   av.it.:  47.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.846E-05
+      iter #   4 total cpu time :    25.4 secs   av.it.:  44.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.366E-09
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7137E-02    -9.2680E-12
+      iter #   5 total cpu time :    30.8 secs   av.it.:  42.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.433E-10
 
-      iter #   3 total cpu time :     5.1 secs   av.it.:  47.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.490E-05
+      iter #   6 total cpu time :    36.2 secs   av.it.:  42.9
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.061E-11
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -7.8298E-13
+      iter #   7 total cpu time :    41.4 secs   av.it.:  40.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.025E-12
 
-      iter #   4 total cpu time :     6.4 secs   av.it.:  46.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.288E-08
+      iter #   8 total cpu time :    46.6 secs   av.it.:  40.9
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.045E-13
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.0602E-12
+      iter #   9 total cpu time :    51.6 secs   av.it.:  38.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.059E-14
 
-      iter #   5 total cpu time :     7.6 secs   av.it.:  44.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.535E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.1995E-12
-
-      iter #   6 total cpu time :     8.8 secs   av.it.:  44.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.727E-10
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.1318E-12
-
-      iter #   7 total cpu time :    10.0 secs   av.it.:  42.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.537E-10
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.3130E-12
-
-      iter #   8 total cpu time :    11.2 secs   av.it.:  42.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.903E-12
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -8.9000E-13
-
-      iter #   9 total cpu time :    12.3 secs   av.it.:  39.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.606E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.6931E-12
-
-      iter #  10 total cpu time :    13.3 secs   av.it.:  37.2
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.657E-14
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02     1.0048E-12
-
-      iter #  11 total cpu time :    14.4 secs   av.it.:  36.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.406E-16
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -3.3929E-12
-
-      iter #  12 total cpu time :    15.3 secs   av.it.:  32.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.726E-17
+      iter #  10 total cpu time :    56.3 secs   av.it.:  36.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.627E-17
 
       q point #   1   Perturbation #  2
      iw =      2 , jw =      2 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     9.9999998893E-01    3.5295269034E-20
+     Sum of drho (normalized to 1) =     9.9999998893E-01    0.0000000000E+00
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7128E-02    -1.5800E-11
+      iter #   1 total cpu time :    62.6 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.639E-05
 
-      iter #   1 total cpu time :    16.7 secs   av.it.:  49.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.384E-05
+      iter #   2 total cpu time :    68.8 secs   av.it.:  48.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.019E-05
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7152E-02     3.0448E-11
+      iter #   3 total cpu time :    74.8 secs   av.it.:  48.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.813E-06
 
-      iter #   2 total cpu time :    18.0 secs   av.it.:  49.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.042E-05
+      iter #   4 total cpu time :    80.8 secs   av.it.:  47.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.002E-06
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7148E-02     9.1174E-12
+      iter #   5 total cpu time :    86.7 secs   av.it.:  46.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.319E-07
 
-      iter #   3 total cpu time :    19.3 secs   av.it.:  48.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.026E-05
+      iter #   6 total cpu time :    92.4 secs   av.it.:  45.8
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.242E-09
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7146E-02     3.4761E-12
+      iter #   7 total cpu time :    98.1 secs   av.it.:  44.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.040E-12
 
-      iter #   4 total cpu time :    20.6 secs   av.it.:  47.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.888E-06
+      iter #   8 total cpu time :   103.4 secs   av.it.:  42.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.047E-13
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02     4.5423E-13
+      iter #   9 total cpu time :   108.8 secs   av.it.:  42.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.005E-12
 
-      iter #   5 total cpu time :    21.9 secs   av.it.:  47.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.922E-08
+      iter #  10 total cpu time :   113.9 secs   av.it.:  41.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.892E-14
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -7.4988E-13
+      iter #  11 total cpu time :   118.9 secs   av.it.:  38.9
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.733E-14
 
-      iter #   6 total cpu time :    23.1 secs   av.it.:  46.9
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.051E-08
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -7.2194E-13
-
-      iter #   7 total cpu time :    24.3 secs   av.it.:  43.8
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.126E-08
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.8143E-13
-
-      iter #   8 total cpu time :    25.5 secs   av.it.:  44.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.396E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -4.6428E-13
-
-      iter #   9 total cpu time :    26.7 secs   av.it.:  43.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.943E-10
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -5.5039E-13
-
-      iter #  10 total cpu time :    27.8 secs   av.it.:  41.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.514E-11
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -3.2779E-13
-
-      iter #  11 total cpu time :    28.9 secs   av.it.:  40.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.407E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.4596E-13
-
-      iter #  12 total cpu time :    29.9 secs   av.it.:  37.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.536E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02     5.6958E-14
-
-      iter #  13 total cpu time :    30.9 secs   av.it.:  37.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.048E-15
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.0130E-12
-
-      iter #  14 total cpu time :    31.8 secs   av.it.:  35.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.047E-18
+      iter #  12 total cpu time :   123.7 secs   av.it.:  37.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.004E-17
 
       q point #   1   Perturbation #  3
      iw =      3 , jw =      3 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     9.9999998893E-01    3.7042588425E-21
+     Sum of drho (normalized to 1) =     9.9999998893E-01    0.0000000000E+00
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7128E-02    -1.9207E-11
+      iter #   1 total cpu time :   130.0 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.710E-05
 
-      iter #   1 total cpu time :    33.2 secs   av.it.:  48.7
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.469E-05
+      iter #   2 total cpu time :   136.1 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.256E-05
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7151E-02     2.6528E-11
+      iter #   3 total cpu time :   142.2 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.477E-06
 
-      iter #   2 total cpu time :    34.5 secs   av.it.:  49.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.174E-05
+      iter #   4 total cpu time :   148.1 secs   av.it.:  47.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.004E-06
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7147E-02     4.8474E-12
+      iter #   5 total cpu time :   154.1 secs   av.it.:  46.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.078E-08
 
-      iter #   3 total cpu time :    35.9 secs   av.it.:  48.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.815E-06
+      iter #   6 total cpu time :   160.0 secs   av.it.:  46.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.069E-10
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7146E-02     5.3881E-13
+      iter #   7 total cpu time :   165.6 secs   av.it.:  44.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.643E-12
 
-      iter #   4 total cpu time :    37.1 secs   av.it.:  47.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.772E-06
+      iter #   8 total cpu time :   171.0 secs   av.it.:  42.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.644E-12
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.3365E-12
+      iter #   9 total cpu time :   176.5 secs   av.it.:  42.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.478E-15
 
-      iter #   5 total cpu time :    38.4 secs   av.it.:  47.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.860E-08
+      iter #  10 total cpu time :   181.7 secs   av.it.:  40.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.301E-13
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -3.0470E-12
+      iter #  11 total cpu time :   186.7 secs   av.it.:  39.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.121E-16
 
-      iter #   6 total cpu time :    39.7 secs   av.it.:  46.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.382E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.9793E-12
-
-      iter #   7 total cpu time :    40.8 secs   av.it.:  44.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.398E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.9146E-12
-
-      iter #   8 total cpu time :    42.0 secs   av.it.:  44.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.119E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.7532E-12
-
-      iter #   9 total cpu time :    43.2 secs   av.it.:  43.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.204E-10
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.8741E-12
-
-      iter #  10 total cpu time :    44.3 secs   av.it.:  41.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.031E-11
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.6337E-12
-
-      iter #  11 total cpu time :    45.4 secs   av.it.:  40.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.546E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -3.0398E-12
-
-      iter #  12 total cpu time :    46.4 secs   av.it.:  37.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.789E-14
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.2487E-12
-
-      iter #  13 total cpu time :    47.4 secs   av.it.:  37.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.640E-16
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -3.3445E-12
-
-      iter #  14 total cpu time :    48.4 secs   av.it.:  35.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.368E-17
+      iter #  12 total cpu time :   191.4 secs   av.it.:  35.8
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.327E-17
 
       q point #   1   Perturbation #  4
      iw =      4 , jw =      4 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     9.9999998727E-01    1.2225260519E-20
+     Sum of drho (normalized to 1) =     9.9999998727E-01    0.0000000000E+00
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7127E-02    -2.0297E-11
+      iter #   1 total cpu time :   197.8 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.201E-05
 
-      iter #   1 total cpu time :    49.8 secs   av.it.:  48.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.051E-05
+      iter #   2 total cpu time :   203.9 secs   av.it.:  49.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.092E-05
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7152E-02     2.9709E-11
+      iter #   3 total cpu time :   210.0 secs   av.it.:  48.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.049E-06
 
-      iter #   2 total cpu time :    51.1 secs   av.it.:  49.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.125E-05
+      iter #   4 total cpu time :   216.0 secs   av.it.:  46.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.910E-07
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7147E-02     5.7662E-12
+      iter #   5 total cpu time :   221.9 secs   av.it.:  46.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.311E-08
 
-      iter #   3 total cpu time :    52.4 secs   av.it.:  48.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.399E-06
+      iter #   6 total cpu time :   227.8 secs   av.it.:  45.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.679E-11
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7146E-02     1.3579E-12
+      iter #   7 total cpu time :   233.3 secs   av.it.:  43.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.880E-11
 
-      iter #   4 total cpu time :    53.7 secs   av.it.:  47.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.704E-06
+      iter #   8 total cpu time :   238.7 secs   av.it.:  42.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.851E-11
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.9500E-12
+      iter #   9 total cpu time :   244.2 secs   av.it.:  42.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.558E-14
 
-      iter #   5 total cpu time :    54.9 secs   av.it.:  47.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.277E-08
+      iter #  10 total cpu time :   249.2 secs   av.it.:  39.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.434E-13
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.7104E-12
+      iter #  11 total cpu time :   254.2 secs   av.it.:  38.8
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.019E-16
 
-      iter #   6 total cpu time :    56.2 secs   av.it.:  46.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.182E-08
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.6329E-12
-
-      iter #   7 total cpu time :    57.3 secs   av.it.:  43.9
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.232E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.5468E-12
-
-      iter #   8 total cpu time :    58.6 secs   av.it.:  44.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.516E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.3688E-12
-
-      iter #   9 total cpu time :    59.7 secs   av.it.:  43.2
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.734E-11
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.5163E-12
-
-      iter #  10 total cpu time :    60.8 secs   av.it.:  41.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.680E-12
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.2493E-12
-
-      iter #  11 total cpu time :    61.9 secs   av.it.:  39.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.797E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.9011E-12
-
-      iter #  12 total cpu time :    62.9 secs   av.it.:  38.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.829E-14
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.8049E-12
-
-      iter #  13 total cpu time :    63.9 secs   av.it.:  36.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.408E-17
+      iter #  12 total cpu time :   258.9 secs   av.it.:  36.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.112E-17
 
       q point #   1   Perturbation #  5
      iw =      5 , jw =      5 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     9.9999998589E-01   -2.1527592801E-20
+     Sum of drho (normalized to 1) =     9.9999998589E-01    0.0000000000E+00
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7127E-02    -1.7761E-11
+      iter #   1 total cpu time :   265.3 secs   av.it.:  48.3
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.116E-05
 
-      iter #   1 total cpu time :    65.2 secs   av.it.:  48.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.951E-05
+      iter #   2 total cpu time :   271.4 secs   av.it.:  48.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.763E-05
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7152E-02     3.3833E-11
+      iter #   3 total cpu time :   277.5 secs   av.it.:  47.7
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.059E-06
 
-      iter #   2 total cpu time :    66.6 secs   av.it.:  49.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.884E-05
+      iter #   4 total cpu time :   283.4 secs   av.it.:  46.6
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.218E-06
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7147E-02     9.2459E-12
+      iter #   5 total cpu time :   289.3 secs   av.it.:  46.2
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.038E-07
 
-      iter #   3 total cpu time :    67.9 secs   av.it.:  48.2
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  9.540E-06
+      iter #   6 total cpu time :   295.2 secs   av.it.:  45.4
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.606E-10
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7146E-02     3.9671E-12
+      iter #   7 total cpu time :   300.8 secs   av.it.:  44.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.075E-12
 
-      iter #   4 total cpu time :    69.1 secs   av.it.:  47.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.105E-06
+      iter #   8 total cpu time :   306.2 secs   av.it.:  42.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.497E-13
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02     3.5721E-13
+      iter #   9 total cpu time :   311.6 secs   av.it.:  42.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.748E-13
 
-      iter #   5 total cpu time :    70.4 secs   av.it.:  47.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.302E-08
+      iter #  10 total cpu time :   316.7 secs   av.it.:  40.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.882E-15
 
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.9858E-13
+      iter #  11 total cpu time :   321.7 secs   av.it.:  38.1
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.472E-16
 
-      iter #   6 total cpu time :    71.7 secs   av.it.:  46.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.723E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.7707E-13
-
-      iter #   7 total cpu time :    72.9 secs   av.it.:  43.4
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.533E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.4385E-13
-
-      iter #   8 total cpu time :    74.1 secs   av.it.:  44.3
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.803E-09
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -4.4976E-13
-
-      iter #   9 total cpu time :    75.2 secs   av.it.:  43.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.546E-10
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -5.5489E-13
-
-      iter #  10 total cpu time :    76.3 secs   av.it.:  41.0
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.705E-11
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -2.9758E-13
-
-      iter #  11 total cpu time :    77.4 secs   av.it.:  40.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.540E-13
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -6.6696E-13
-
-      iter #  12 total cpu time :    78.4 secs   av.it.:  37.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.978E-14
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02     1.2677E-13
-
-      iter #  13 total cpu time :    79.4 secs   av.it.:  37.1
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.349E-16
-
-     Pert. #  1: Fermi energy shift (Ry) =    -2.7145E-02    -1.0101E-12
-
-      iter #  14 total cpu time :    80.4 secs   av.it.:  34.6
-      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.312E-18
+      iter #  12 total cpu time :   326.4 secs   av.it.:  36.0
+      thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.993E-17
       
       =--------------------------------------------=
              CONVERGENCE HAS BEEN REACHED
@@ -612,31 +455,31 @@
      Done writing Coulomb matrix elements to file
 
      cRPA on-site density-density interaction V_iijj (eV) at q=   1
-     cRPA-V-IIJJ q=   1  i=   1  j=   1  bare=    31.412524145  scrd=     1.210513752  bare_im=    -0.000000000  scrd_im=    -0.000004824
-     cRPA-V-IIJJ q=   1  i=   2  j=   1  bare=    30.423304523  scrd=     1.056954964  bare_im=    -0.000000000  scrd_im=    -0.000004174
-     cRPA-V-IIJJ q=   1  i=   3  j=   1  bare=    30.423304536  scrd=     1.056954965  bare_im=    -0.000000000  scrd_im=    -0.000004174
-     cRPA-V-IIJJ q=   1  i=   4  j=   1  bare=    30.967847954  scrd=     0.893703819  bare_im=    -0.000000000  scrd_im=    -0.000004652
-     cRPA-V-IIJJ q=   1  i=   5  j=   1  bare=    30.967848157  scrd=     0.893703827  bare_im=    -0.000000000  scrd_im=    -0.000004652
-     cRPA-V-IIJJ q=   1  i=   1  j=   2  bare=    30.423304523  scrd=     1.118868894  bare_im=     0.000000000  scrd_im=    -0.000001202
-     cRPA-V-IIJJ q=   1  i=   2  j=   2  bare=    29.872174457  scrd=     1.196435061  bare_im=     0.000000000  scrd_im=    -0.000001040
-     cRPA-V-IIJJ q=   1  i=   3  j=   2  bare=    29.623785016  scrd=     1.023621481  bare_im=     0.000000000  scrd_im=    -0.000001040
-     cRPA-V-IIJJ q=   1  i=   4  j=   2  bare=    30.275130270  scrd=     0.988948564  bare_im=     0.000000000  scrd_im=    -0.000001160
-     cRPA-V-IIJJ q=   1  i=   5  j=   2  bare=    30.284601940  scrd=     1.001479643  bare_im=     0.000000000  scrd_im=    -0.000001160
-     cRPA-V-IIJJ q=   1  i=   1  j=   3  bare=    30.423304536  scrd=     1.118873765  bare_im=    -0.000000000  scrd_im=    -0.000001250
-     cRPA-V-IIJJ q=   1  i=   2  j=   3  bare=    29.623785016  scrd=     1.023624660  bare_im=    -0.000000000  scrd_im=    -0.000001082
-     cRPA-V-IIJJ q=   1  i=   3  j=   3  bare=    29.872174486  scrd=     1.196439226  bare_im=    -0.000000000  scrd_im=    -0.000001082
-     cRPA-V-IIJJ q=   1  i=   4  j=   3  bare=    30.284601778  scrd=     1.001482776  bare_im=     0.000000000  scrd_im=    -0.000001206
-     cRPA-V-IIJJ q=   1  i=   5  j=   3  bare=    30.275130466  scrd=     0.988951763  bare_im=     0.000000000  scrd_im=    -0.000001206
-     cRPA-V-IIJJ q=   1  i=   1  j=   4  bare=    30.967847954  scrd=     1.009366927  bare_im=    -0.000000000  scrd_im=     0.000001299
-     cRPA-V-IIJJ q=   1  i=   2  j=   4  bare=    30.275130270  scrd=     1.042689785  bare_im=    -0.000000000  scrd_im=     0.000001123
-     cRPA-V-IIJJ q=   1  i=   3  j=   4  bare=    30.284601778  scrd=     1.055219570  bare_im=    -0.000000000  scrd_im=     0.000001123
-     cRPA-V-IIJJ q=   1  i=   4  j=   4  bare=    31.305671852  scrd=     1.218654340  bare_im=     0.000000000  scrd_im=     0.000001251
-     cRPA-V-IIJJ q=   1  i=   5  j=   4  bare=    31.256591093  scrd=     1.178490272  bare_im=     0.000000000  scrd_im=     0.000001251
-     cRPA-V-IIJJ q=   1  i=   1  j=   5  bare=    30.967848157  scrd=     1.009353769  bare_im=    -0.000000000  scrd_im=    -0.000001220
-     cRPA-V-IIJJ q=   1  i=   2  j=   5  bare=    30.284601940  scrd=     1.055207579  bare_im=    -0.000000000  scrd_im=    -0.000001055
-     cRPA-V-IIJJ q=   1  i=   3  j=   5  bare=    30.275130466  scrd=     1.042676443  bare_im=    -0.000000000  scrd_im=    -0.000001056
-     cRPA-V-IIJJ q=   1  i=   4  j=   5  bare=    31.256591093  scrd=     1.178474888  bare_im=    -0.000000000  scrd_im=    -0.000001177
-     cRPA-V-IIJJ q=   1  i=   5  j=   5  bare=    31.305672264  scrd=     1.218639235  bare_im=    -0.000000000  scrd_im=    -0.000001177
+     cRPA-V-IIJJ q=   1  i=   1  j=   1  bare=    31.412526438  scrd=    21.236116021  bare_im=     0.000000000  scrd_im=    -0.000002853
+     cRPA-V-IIJJ q=   1  i=   2  j=   1  bare=    30.423305821  scrd=    21.144427526  bare_im=     0.000000000  scrd_im=    -0.000002518
+     cRPA-V-IIJJ q=   1  i=   3  j=   1  bare=    30.423305607  scrd=    21.144427489  bare_im=     0.000000000  scrd_im=    -0.000002435
+     cRPA-V-IIJJ q=   1  i=   4  j=   1  bare=    30.967849961  scrd=    21.034853417  bare_im=     0.000000000  scrd_im=    -0.000002795
+     cRPA-V-IIJJ q=   1  i=   5  j=   1  bare=    30.967849818  scrd=    21.034853375  bare_im=     0.000000000  scrd_im=    -0.000002809
+     cRPA-V-IIJJ q=   1  i=   1  j=   2  bare=    30.423305821  scrd=    21.144450993  bare_im=     0.000000000  scrd_im=    -0.000000699
+     cRPA-V-IIJJ q=   1  i=   2  j=   2  bare=    29.872174948  scrd=    21.283868126  bare_im=     0.000000000  scrd_im=    -0.000000655
+     cRPA-V-IIJJ q=   1  i=   3  j=   2  bare=    29.623785324  scrd=    21.111060660  bare_im=     0.000000000  scrd_im=    -0.000000571
+     cRPA-V-IIJJ q=   1  i=   4  j=   2  bare=    30.275131321  scrd=    21.130046707  bare_im=     0.000000000  scrd_im=    -0.000000718
+     cRPA-V-IIJJ q=   1  i=   5  j=   2  bare=    30.284602685  scrd=    21.142576146  bare_im=     0.000000000  scrd_im=    -0.000000733
+     cRPA-V-IIJJ q=   1  i=   1  j=   3  bare=    30.423305607  scrd=    21.144452105  bare_im=     0.000000000  scrd_im=    -0.000000825
+     cRPA-V-IIJJ q=   1  i=   2  j=   3  bare=    29.623785324  scrd=    21.111058179  bare_im=     0.000000000  scrd_im=    -0.000000765
+     cRPA-V-IIJJ q=   1  i=   3  j=   3  bare=    29.872174561  scrd=    21.283870688  bare_im=     0.000000000  scrd_im=    -0.000000681
+     cRPA-V-IIJJ q=   1  i=   4  j=   3  bare=    30.284602621  scrd=    21.142587577  bare_im=     0.000000000  scrd_im=    -0.000000840
+     cRPA-V-IIJJ q=   1  i=   5  j=   3  bare=    30.275130995  scrd=    21.130056108  bare_im=     0.000000000  scrd_im=    -0.000000855
+     cRPA-V-IIJJ q=   1  i=   1  j=   4  bare=    30.967849961  scrd=    21.034883466  bare_im=     0.000000000  scrd_im=    -0.000001138
+     cRPA-V-IIJJ q=   1  i=   2  j=   4  bare=    30.275131321  scrd=    21.130053589  bare_im=     0.000000000  scrd_im=    -0.000001035
+     cRPA-V-IIJJ q=   1  i=   3  j=   4  bare=    30.284602621  scrd=    21.142585923  bare_im=     0.000000000  scrd_im=    -0.000000951
+     cRPA-V-IIJJ q=   1  i=   4  j=   4  bare=    31.305673621  scrd=    21.359691210  bare_im=     0.000000000  scrd_im=    -0.000001142
+     cRPA-V-IIJJ q=   1  i=   5  j=   4  bare=    31.256592525  scrd=    21.319523092  bare_im=     0.000000000  scrd_im=    -0.000001156
+     cRPA-V-IIJJ q=   1  i=   1  j=   5  bare=    30.967849818  scrd=    21.034879577  bare_im=     0.000000000  scrd_im=    -0.000000766
+     cRPA-V-IIJJ q=   1  i=   2  j=   5  bare=    30.284602685  scrd=    21.142588101  bare_im=     0.000000000  scrd_im=    -0.000000713
+     cRPA-V-IIJJ q=   1  i=   3  j=   5  bare=    30.275130995  scrd=    21.130058372  bare_im=    -0.000000000  scrd_im=    -0.000000629
+     cRPA-V-IIJJ q=   1  i=   4  j=   5  bare=    31.256592525  scrd=    21.319526583  bare_im=     0.000000000  scrd_im=    -0.000000783
+     cRPA-V-IIJJ q=   1  i=   5  j=   5  bare=    31.305673328  scrd=    21.359698467  bare_im=     0.000000000  scrd_im=    -0.000000798
 
 
      =-------------------------------------------------------------=
@@ -649,14 +492,14 @@
      Subspace diagonalization in iterative solution of the eigenvalue problem:
      a serial algorithm will be used
 
-
+ 
      G-vector sticks info
      --------------------
      sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
      Sum         253     253    121                17131    17131    6049
-
+ 
      Using Slab Decomposition
-
+ 
 
 
      bravais-lattice index     =            4
@@ -680,9 +523,9 @@
                a(3) = (   0.000000   0.000000   5.336260 )  
 
      reciprocal axes: (cart. coord. in units 2 pi/alat)
-               b(1) = (  1.000000  0.577350 -0.000000 )  
+               b(1) = (  1.000000  0.577350  0.000000 )  
                b(2) = (  0.000000  1.154701  0.000000 )  
-               b(3) = (  0.000000 -0.000000  0.187397 )  
+               b(3) = (  0.000000  0.000000  0.187397 )  
 
 
      PseudoPot. # 1 for Mo read from file:
@@ -757,14 +600,13 @@
 
      Dense  grid:    17131 G-vectors     FFT dimensions: (  20,  20, 108)
 
-     Estimated max dynamical RAM per process >      22.19 MB
-
-     Estimated total dynamical RAM >      88.75 MB
+     Estimated max dynamical RAM per process >      28.81 MB
  ----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D
   The code is running with the 2D cutoff
   Please refer to:
   Sohier, T., Calandra, M., & Mauri, F. (2017), 
-  Density functional perturbation theory for gated two-dimensional heterostructures:
+  Density functional perturbation theory for gated two-dimensional heterostructu
+ res:
   Theoretical developments and application to flexural phonons in graphene.
   Physical Review B, 96(7), 75448. https://doi.org/10.1103/PhysRevB.96.075448
  ----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D----2D
@@ -787,13 +629,13 @@
 
           k = 0.0000 0.0000 0.0000 (  2127 PWs)   bands (ev):
 
-   -84.9099 -61.0985 -60.9464 -60.9464 -39.0592 -37.6869 -30.2571 -28.0896
+   -84.9099 -61.0985 -60.9464 -60.9464 -39.0592 -37.6869 -30.2572 -28.0896
    -28.0896 -26.8700 -26.8700 -25.6893 -24.5044 -22.3698 -22.3698 -22.0599
    -22.0599
 
           k = 0.3333 0.5774 0.0000 (  2133 PWs)   bands (ev):
 
-   -84.8301 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
+   -84.8302 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
    -29.1561 -28.2318 -27.7006 -26.6005 -25.3504 -23.7089 -21.5342 -21.4327
    -20.1459
 
@@ -835,13 +677,13 @@
 
           k = 0.3333 0.5774 0.0000 (  2133 PWs)   bands (ev):
 
-   -84.8301 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
+   -84.8302 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
    -29.1561 -28.2318 -27.7006 -26.6005 -25.3504 -23.7089 -21.5342 -21.4327
    -20.1459
 
           k = 0.6667 1.1547 0.0000 (  2133 PWs)   bands (ev):
 
-   -84.8301 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
+   -84.8302 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
    -29.1561 -28.2318 -27.7006 -26.6005 -25.3504 -23.7089 -21.5342 -21.4327
    -20.1459
 
@@ -883,13 +725,13 @@
 
           k = 0.6667 1.1547 0.0000 (  2133 PWs)   bands (ev):
 
-   -84.8301 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
+   -84.8302 -61.2193 -61.1799 -61.0211 -37.1272 -37.0050 -30.5972 -29.4304
    -29.1561 -28.2318 -27.7006 -26.6005 -25.3504 -23.7089 -21.5342 -21.4327
    -20.1459
 
           k = 1.0000 1.7321 0.0000 (  2127 PWs)   bands (ev):
 
-   -84.9099 -61.0985 -60.9464 -60.9464 -39.0592 -37.6869 -30.2571 -28.0896
+   -84.9099 -61.0985 -60.9464 -60.9464 -39.0592 -37.6869 -30.2572 -28.0896
    -28.0896 -26.8700 -26.8700 -25.6893 -24.5044 -22.3698 -22.3698 -22.0599
    -22.0599
 
@@ -950,13 +792,14 @@
         k (   17) = (   0.6666667   0.6666667   0.0000000), wk = 0.2222222
         k (   18) = (   1.0000000   1.0000000   0.0000000), wk = 0.0000000
 
-     Computing Wannier functions at k and k+q, 6 points
-       1       2       3       4       5       6
+     Computing Wannier functions at k and k+q, 18 points
+       1       2       3       4       5       6       7       8       9      10
+      11      12      13      14      15      16      17      18
      Done
 
 
      Total time spent up to now is:
-     HP           :   1m20.87s CPU   1m22.21s WALL
+     HP           :   5m32.99s CPU   5m34.17s WALL
 
 
      Wannier function pairs for perturbation
@@ -972,172 +815,172 @@
 
       q point #   2   Perturbation #  1
      iw =      1 , jw =      1 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     5.6159422064E-01    4.4941738853E-09
+     Sum of drho (normalized to 1) =     5.6159425971E-01   -2.6827439181E-09
 
-      iter #   1 total cpu time :    83.6 secs   av.it.:  48.3
+      iter #   1 total cpu time :   340.4 secs   av.it.:  48.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.172E-06
 
-      iter #   2 total cpu time :    85.0 secs   av.it.:  49.1
+      iter #   2 total cpu time :   346.6 secs   av.it.:  48.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.517E-07
 
-      iter #   3 total cpu time :    86.3 secs   av.it.:  47.9
+      iter #   3 total cpu time :   352.7 secs   av.it.:  47.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.389E-11
 
-      iter #   4 total cpu time :    87.5 secs   av.it.:  42.2
+      iter #   4 total cpu time :   358.1 secs   av.it.:  40.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.641E-12
 
-      iter #   5 total cpu time :    88.7 secs   av.it.:  42.2
+      iter #   5 total cpu time :   363.5 secs   av.it.:  40.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.627E-14
 
-      iter #   6 total cpu time :    89.8 secs   av.it.:  38.3
+      iter #   6 total cpu time :   368.5 secs   av.it.:  37.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.255E-15
 
-      iter #   7 total cpu time :    90.8 secs   av.it.:  35.6
+      iter #   7 total cpu time :   373.2 secs   av.it.:  35.3
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.597E-16
 
-      iter #   8 total cpu time :    91.8 secs   av.it.:  35.4
+      iter #   8 total cpu time :   377.8 secs   av.it.:  34.7
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.349E-18
 
       q point #   2   Perturbation #  2
      iw =      2 , jw =      2 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     5.4200300956E-01    6.8681072361E-02
+     Sum of drho (normalized to 1) =     5.4200301213E-01    6.8681072622E-02
 
-      iter #   1 total cpu time :    93.2 secs   av.it.:  49.8
+      iter #   1 total cpu time :   384.4 secs   av.it.:  49.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.511E-07
 
-      iter #   2 total cpu time :    94.6 secs   av.it.:  50.6
+      iter #   2 total cpu time :   390.9 secs   av.it.:  49.7
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.096E-06
 
-      iter #   3 total cpu time :    96.0 secs   av.it.:  49.2
+      iter #   3 total cpu time :   397.1 secs   av.it.:  48.3
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.502E-07
 
-      iter #   4 total cpu time :    97.3 secs   av.it.:  48.6
+      iter #   4 total cpu time :   403.3 secs   av.it.:  47.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.515E-11
 
-      iter #   5 total cpu time :    98.6 secs   av.it.:  44.3
+      iter #   5 total cpu time :   408.9 secs   av.it.:  43.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.755E-11
 
-      iter #   6 total cpu time :    99.8 secs   av.it.:  44.0
+      iter #   6 total cpu time :   414.4 secs   av.it.:  42.8
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.676E-13
 
-      iter #   7 total cpu time :   100.9 secs   av.it.:  41.1
+      iter #   7 total cpu time :   419.7 secs   av.it.:  40.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.372E-15
 
-      iter #   8 total cpu time :   102.0 secs   av.it.:  38.9
+      iter #   8 total cpu time :   424.8 secs   av.it.:  38.0
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.144E-15
 
-      iter #   9 total cpu time :   103.1 secs   av.it.:  38.1
+      iter #   9 total cpu time :   429.8 secs   av.it.:  37.3
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.402E-16
 
-      iter #  10 total cpu time :   104.2 secs   av.it.:  36.8
+      iter #  10 total cpu time :   434.7 secs   av.it.:  35.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.296E-17
 
       q point #   2   Perturbation #  3
      iw =      3 , jw =      3 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     3.5909002695E-01   -6.8681076545E-02
+     Sum of drho (normalized to 1) =     3.5908998886E-01   -6.8681070614E-02
 
-      iter #   1 total cpu time :   105.6 secs   av.it.:  49.8
+      iter #   1 total cpu time :   441.3 secs   av.it.:  49.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.002E-07
 
-      iter #   2 total cpu time :   107.0 secs   av.it.:  50.2
+      iter #   2 total cpu time :   447.7 secs   av.it.:  49.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.790E-06
 
-      iter #   3 total cpu time :   108.4 secs   av.it.:  49.6
+      iter #   3 total cpu time :   453.9 secs   av.it.:  48.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.350E-07
 
-      iter #   4 total cpu time :   109.7 secs   av.it.:  48.9
+      iter #   4 total cpu time :   460.2 secs   av.it.:  48.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.312E-08
 
-      iter #   5 total cpu time :   111.0 secs   av.it.:  47.7
+      iter #   5 total cpu time :   466.2 secs   av.it.:  46.8
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.282E-10
 
-      iter #   6 total cpu time :   112.3 secs   av.it.:  45.8
+      iter #   6 total cpu time :   472.0 secs   av.it.:  44.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.088E-11
 
-      iter #   7 total cpu time :   113.5 secs   av.it.:  43.4
+      iter #   7 total cpu time :   477.5 secs   av.it.:  42.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.534E-13
 
-      iter #   8 total cpu time :   114.7 secs   av.it.:  41.1
+      iter #   8 total cpu time :   482.7 secs   av.it.:  40.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.649E-14
 
-      iter #   9 total cpu time :   115.8 secs   av.it.:  39.2
+      iter #   9 total cpu time :   487.9 secs   av.it.:  38.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.434E-15
 
-      iter #  10 total cpu time :   116.9 secs   av.it.:  38.1
+      iter #  10 total cpu time :   492.8 secs   av.it.:  37.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.274E-16
 
-      iter #  11 total cpu time :   117.9 secs   av.it.:  36.1
+      iter #  11 total cpu time :   497.5 secs   av.it.:  35.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.442E-17
 
       q point #   2   Perturbation #  4
      iw =      4 , jw =      4 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     3.4673321128E-01    6.2212240895E-02
+     Sum of drho (normalized to 1) =     3.4673326913E-01    6.2212236457E-02
 
-      iter #   1 total cpu time :   119.3 secs   av.it.:  49.8
+      iter #   1 total cpu time :   504.0 secs   av.it.:  48.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.860E-07
 
-      iter #   2 total cpu time :   120.7 secs   av.it.:  50.4
+      iter #   2 total cpu time :   510.5 secs   av.it.:  49.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.682E-06
 
-      iter #   3 total cpu time :   122.1 secs   av.it.:  49.3
+      iter #   3 total cpu time :   516.7 secs   av.it.:  48.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.581E-07
 
-      iter #   4 total cpu time :   123.4 secs   av.it.:  49.6
+      iter #   4 total cpu time :   523.0 secs   av.it.:  48.7
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.529E-08
 
-      iter #   5 total cpu time :   124.8 secs   av.it.:  47.8
+      iter #   5 total cpu time :   529.1 secs   av.it.:  46.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.062E-11
 
-      iter #   6 total cpu time :   126.0 secs   av.it.:  44.6
+      iter #   6 total cpu time :   534.7 secs   av.it.:  43.3
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.430E-11
 
-      iter #   7 total cpu time :   127.2 secs   av.it.:  43.9
+      iter #   7 total cpu time :   540.3 secs   av.it.:  42.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  7.795E-14
 
-      iter #   8 total cpu time :   128.4 secs   av.it.:  40.6
+      iter #   8 total cpu time :   545.5 secs   av.it.:  39.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  8.018E-14
 
-      iter #   9 total cpu time :   129.5 secs   av.it.:  39.0
+      iter #   9 total cpu time :   550.6 secs   av.it.:  38.6
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.073E-15
 
-      iter #  10 total cpu time :   130.6 secs   av.it.:  38.1
+      iter #  10 total cpu time :   555.6 secs   av.it.:  37.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.562E-15
 
-      iter #  11 total cpu time :   131.6 secs   av.it.:  37.1
+      iter #  11 total cpu time :   560.5 secs   av.it.:  36.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  6.429E-17
 
       q point #   2   Perturbation #  5
      iw =      5 , jw =      5 , R (crystal) =      0     0     0
-     Sum of drho (normalized to 1) =     3.5397290697E-01   -6.2212213561E-02
+     Sum of drho (normalized to 1) =     3.5397289748E-01   -6.2212235250E-02
 
-      iter #   1 total cpu time :   133.0 secs   av.it.:  49.7
+      iter #   1 total cpu time :   567.0 secs   av.it.:  48.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.054E-07
 
-      iter #   2 total cpu time :   134.4 secs   av.it.:  50.2
+      iter #   2 total cpu time :   573.4 secs   av.it.:  49.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.554E-06
 
-      iter #   3 total cpu time :   135.8 secs   av.it.:  49.2
+      iter #   3 total cpu time :   579.7 secs   av.it.:  48.3
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.062E-07
 
-      iter #   4 total cpu time :   137.1 secs   av.it.:  48.6
+      iter #   4 total cpu time :   585.8 secs   av.it.:  47.7
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.206E-09
 
-      iter #   5 total cpu time :   138.4 secs   av.it.:  45.7
+      iter #   5 total cpu time :   591.7 secs   av.it.:  44.9
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  3.878E-11
 
-      iter #   6 total cpu time :   139.6 secs   av.it.:  43.7
+      iter #   6 total cpu time :   597.2 secs   av.it.:  42.2
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  1.756E-13
 
-      iter #   7 total cpu time :   140.7 secs   av.it.:  41.0
+      iter #   7 total cpu time :   602.5 secs   av.it.:  40.1
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.367E-13
 
-      iter #   8 total cpu time :   141.9 secs   av.it.:  40.2
+      iter #   8 total cpu time :   607.7 secs   av.it.:  39.7
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  5.616E-14
 
-      iter #   9 total cpu time :   143.0 secs   av.it.:  38.9
+      iter #   9 total cpu time :   612.8 secs   av.it.:  38.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  2.724E-15
 
-      iter #  10 total cpu time :   144.0 secs   av.it.:  37.1
+      iter #  10 total cpu time :   617.6 secs   av.it.:  36.4
       thresh= 1.000E-14 alpha_mix =  0.300 |ddv_scf|^2 =  4.475E-17
       
       =--------------------------------------------=
@@ -1148,118 +991,116 @@
      Done writing Coulomb matrix elements to file
 
      cRPA on-site density-density interaction V_iijj (eV) at q=   2
-     cRPA-V-IIJJ q=   2  i=   1  j=   1  bare=     3.590689061  scrd=     0.785272263  bare_im=    -0.000000000  scrd_im=     0.000000000
-     cRPA-V-IIJJ q=   2  i=   2  j=   1  bare=     2.919746831  scrd=     0.563725995  bare_im=     0.000000008  scrd_im=    -0.000000071
-     cRPA-V-IIJJ q=   2  i=   3  j=   1  bare=     2.919746827  scrd=     0.563725967  bare_im=    -0.000000006  scrd_im=     0.000000074
-     cRPA-V-IIJJ q=   2  i=   4  j=   1  bare=     2.440850908  scrd=     0.329340268  bare_im=     0.000000033  scrd_im=     0.000000020
-     cRPA-V-IIJJ q=   2  i=   5  j=   1  bare=     2.440851077  scrd=     0.329340356  bare_im=    -0.000000055  scrd_im=    -0.000000025
-     cRPA-V-IIJJ q=   2  i=   1  j=   2  bare=     2.919746831  scrd=     0.563741389  bare_im=    -0.000000008  scrd_im=     0.000000071
-     cRPA-V-IIJJ q=   2  i=   2  j=   2  bare=     2.702171856  scrd=     0.588000968  bare_im=    -0.000000000  scrd_im=    -0.000000000
-     cRPA-V-IIJJ q=   2  i=   3  j=   2  bare=     2.211200979  scrd=     0.330609100  bare_im=    -0.000000070  scrd_im=     0.000000050
-     cRPA-V-IIJJ q=   2  i=   4  j=   2  bare=     2.161087256  scrd=     0.325761380  bare_im=    -0.000000020  scrd_im=     0.000000022
-     cRPA-V-IIJJ q=   2  i=   5  j=   2  bare=     2.147879760  scrd=     0.329383511  bare_im=    -0.000000105  scrd_im=    -0.000000034
-     cRPA-V-IIJJ q=   2  i=   1  j=   3  bare=     2.919746827  scrd=     0.563721000  bare_im=     0.000000006  scrd_im=    -0.000000074
-     cRPA-V-IIJJ q=   2  i=   2  j=   3  bare=     2.211200979  scrd=     0.330588374  bare_im=     0.000000070  scrd_im=    -0.000000050
-     cRPA-V-IIJJ q=   2  i=   3  j=   3  bare=     2.702171754  scrd=     0.587982788  bare_im=    -0.000000000  scrd_im=     0.000000000
-     cRPA-V-IIJJ q=   2  i=   4  j=   3  bare=     2.147879671  scrd=     0.329369277  bare_im=     0.000000104  scrd_im=     0.000000036
-     cRPA-V-IIJJ q=   2  i=   5  j=   3  bare=     2.161087321  scrd=     0.325748714  bare_im=    -0.000000006  scrd_im=    -0.000000028
-     cRPA-V-IIJJ q=   2  i=   1  j=   4  bare=     2.440850908  scrd=     0.329321938  bare_im=    -0.000000033  scrd_im=    -0.000000020
-     cRPA-V-IIJJ q=   2  i=   2  j=   4  bare=     2.161087256  scrd=     0.325737551  bare_im=     0.000000020  scrd_im=    -0.000000022
-     cRPA-V-IIJJ q=   2  i=   3  j=   4  bare=     2.147879671  scrd=     0.329356081  bare_im=    -0.000000104  scrd_im=    -0.000000036
-     cRPA-V-IIJJ q=   2  i=   4  j=   4  bare=     2.272723892  scrd=     0.475570982  bare_im=    -0.000000000  scrd_im=     0.000000000
-     cRPA-V-IIJJ q=   2  i=   5  j=   4  bare=     2.200600414  scrd=     0.425985237  bare_im=    -0.000000037  scrd_im=     0.000000011
-     cRPA-V-IIJJ q=   2  i=   1  j=   5  bare=     2.440851077  scrd=     0.329321890  bare_im=     0.000000055  scrd_im=     0.000000025
-     cRPA-V-IIJJ q=   2  i=   2  j=   5  bare=     2.147879760  scrd=     0.329360316  bare_im=     0.000000105  scrd_im=     0.000000034
-     cRPA-V-IIJJ q=   2  i=   3  j=   5  bare=     2.161087321  scrd=     0.325741025  bare_im=     0.000000006  scrd_im=     0.000000028
-     cRPA-V-IIJJ q=   2  i=   4  j=   5  bare=     2.200600414  scrd=     0.425986753  bare_im=     0.000000037  scrd_im=    -0.000000011
-     cRPA-V-IIJJ q=   2  i=   5  j=   5  bare=     2.272724075  scrd=     0.475577198  bare_im=    -0.000000000  scrd_im=     0.000000000
-
+     cRPA-V-IIJJ q=   2  i=   1  j=   1  bare=     3.590689571  scrd=     0.785272223  bare_im=     0.000000000  scrd_im=    -0.000000000
+     cRPA-V-IIJJ q=   2  i=   2  j=   1  bare=     2.919747083  scrd=     0.563725931  bare_im=    -0.000000029  scrd_im=    -0.000000081
+     cRPA-V-IIJJ q=   2  i=   3  j=   1  bare=     2.919746890  scrd=     0.563725867  bare_im=    -0.000000007  scrd_im=     0.000000075
+     cRPA-V-IIJJ q=   2  i=   4  j=   1  bare=     2.440851500  scrd=     0.329340241  bare_im=     0.000000032  scrd_im=     0.000000021
+     cRPA-V-IIJJ q=   2  i=   5  j=   1  bare=     2.440851412  scrd=     0.329340293  bare_im=    -0.000000051  scrd_im=    -0.000000024
+     cRPA-V-IIJJ q=   2  i=   1  j=   2  bare=     2.919747083  scrd=     0.563741325  bare_im=     0.000000029  scrd_im=     0.000000081
+     cRPA-V-IIJJ q=   2  i=   2  j=   2  bare=     2.702171905  scrd=     0.588000868  bare_im=     0.000000000  scrd_im=    -0.000000000
+     cRPA-V-IIJJ q=   2  i=   3  j=   2  bare=     2.211200866  scrd=     0.330608991  bare_im=    -0.000000062  scrd_im=     0.000000051
+     cRPA-V-IIJJ q=   2  i=   4  j=   2  bare=     2.161087618  scrd=     0.325761335  bare_im=    -0.000000014  scrd_im=     0.000000021
+     cRPA-V-IIJJ q=   2  i=   5  j=   2  bare=     2.147879905  scrd=     0.329383437  bare_im=    -0.000000090  scrd_im=    -0.000000033
+     cRPA-V-IIJJ q=   2  i=   1  j=   3  bare=     2.919746890  scrd=     0.563720899  bare_im=     0.000000007  scrd_im=    -0.000000075
+     cRPA-V-IIJJ q=   2  i=   2  j=   3  bare=     2.211200866  scrd=     0.330588265  bare_im=     0.000000062  scrd_im=    -0.000000051
+     cRPA-V-IIJJ q=   2  i=   3  j=   3  bare=     2.702171500  scrd=     0.587982627  bare_im=     0.000000000  scrd_im=     0.000000000
+     cRPA-V-IIJJ q=   2  i=   4  j=   3  bare=     2.147879911  scrd=     0.329369220  bare_im=     0.000000113  scrd_im=     0.000000038
+     cRPA-V-IIJJ q=   2  i=   5  j=   3  bare=     2.161087334  scrd=     0.325748617  bare_im=     0.000000004  scrd_im=    -0.000000027
+     cRPA-V-IIJJ q=   2  i=   1  j=   4  bare=     2.440851500  scrd=     0.329321912  bare_im=    -0.000000032  scrd_im=    -0.000000021
+     cRPA-V-IIJJ q=   2  i=   2  j=   4  bare=     2.161087618  scrd=     0.325737506  bare_im=     0.000000014  scrd_im=    -0.000000021
+     cRPA-V-IIJJ q=   2  i=   3  j=   4  bare=     2.147879911  scrd=     0.329356024  bare_im=    -0.000000113  scrd_im=    -0.000000038
+     cRPA-V-IIJJ q=   2  i=   4  j=   4  bare=     2.272724577  scrd=     0.475571003  bare_im=     0.000000000  scrd_im=     0.000000000
+     cRPA-V-IIJJ q=   2  i=   5  j=   4  bare=     2.200600874  scrd=     0.425985217  bare_im=    -0.000000040  scrd_im=     0.000000010
+     cRPA-V-IIJJ q=   2  i=   1  j=   5  bare=     2.440851412  scrd=     0.329321827  bare_im=     0.000000051  scrd_im=     0.000000024
+     cRPA-V-IIJJ q=   2  i=   2  j=   5  bare=     2.147879905  scrd=     0.329360242  bare_im=     0.000000090  scrd_im=     0.000000033
+     cRPA-V-IIJJ q=   2  i=   3  j=   5  bare=     2.161087334  scrd=     0.325740928  bare_im=    -0.000000004  scrd_im=     0.000000027
+     cRPA-V-IIJJ q=   2  i=   4  j=   5  bare=     2.200600874  scrd=     0.425986733  bare_im=     0.000000040  scrd_im=    -0.000000010
+     cRPA-V-IIJJ q=   2  i=   5  j=   5  bare=     2.272724315  scrd=     0.475577134  bare_im=    -0.000000000  scrd_im=     0.000000000
+ 
      PRINTING TIMING FROM PWSCF ROUTINES: 
-
-     init_run     :      0.03s CPU      0.03s WALL (       1 calls)
-     electrons    :      1.60s CPU      1.64s WALL (       1 calls)
+ 
+     init_run     :      0.07s CPU      0.07s WALL (       1 calls)
+     electrons    :      7.03s CPU      7.05s WALL (       1 calls)
 
      Called by init_run:
      wfcinit      :      0.00s CPU      0.00s WALL (       1 calls)
-     wfcinit:atom :      0.00s CPU      0.00s WALL (       6 calls)
-     wfcinit:wfcr :      0.07s CPU      0.07s WALL (       6 calls)
+     wfcinit:atom :      0.01s CPU      0.01s WALL (      18 calls)
+     wfcinit:wfcr :      0.33s CPU      0.33s WALL (      18 calls)
      potinit      :      0.01s CPU      0.01s WALL (       1 calls)
-     hinit0       :      0.02s CPU      0.02s WALL (       1 calls)
+     hinit0       :      0.05s CPU      0.05s WALL (       1 calls)
 
      Called by electrons:
-     c_bands      :      1.60s CPU      1.64s WALL (       1 calls)
-     v_of_rho     :      0.01s CPU      0.02s WALL (       2 calls)
+     c_bands      :      7.03s CPU      7.05s WALL (       1 calls)
+     v_of_rho     :      0.02s CPU      0.02s WALL (       2 calls)
      v_h          :      0.00s CPU      0.00s WALL (       2 calls)
-     v_xc         :      0.01s CPU      0.02s WALL (       2 calls)
+     v_xc         :      0.02s CPU      0.02s WALL (       2 calls)
 
      Called by c_bands:
-     init_us_2    :      0.23s CPU      0.24s WALL (     372 calls)
-     cegterg      :      1.48s CPU      1.49s WALL (      12 calls)
+     init_us_2    :      0.84s CPU      0.84s WALL (     990 calls)
+     cegterg      :      6.39s CPU      6.41s WALL (      36 calls)
 
      Called by sum_band:
 
      Called by *egterg:
-     cdiaghg      :      0.07s CPU      0.07s WALL (     162 calls)
-     cegterg:over :      0.09s CPU      0.09s WALL (     156 calls)
-     cegterg:upda :      0.05s CPU      0.05s WALL (     156 calls)
-     cegterg:last :      0.03s CPU      0.03s WALL (      41 calls)
-     h_psi        :    128.44s CPU    130.07s WALL (   23139 calls)
-     g_psi        :      0.01s CPU      0.01s WALL (     156 calls)
+     cdiaghg      :      0.27s CPU      0.27s WALL (     488 calls)
+     cegterg:over :      0.23s CPU      0.23s WALL (     470 calls)
+     cegterg:upda :      0.12s CPU      0.12s WALL (     470 calls)
+     cegterg:last :      0.07s CPU      0.07s WALL (     124 calls)
+     h_psi        :    556.33s CPU    557.93s WALL (   65041 calls)
+     g_psi        :      0.02s CPU      0.02s WALL (     470 calls)
 
      Called by h_psi:
-     h_psi:calbec :      8.68s CPU      8.79s WALL (   23139 calls)
-     vloc_psi     :    110.87s CPU    112.29s WALL (   23139 calls)
-     add_vuspsi   :      8.57s CPU      8.69s WALL (   23139 calls)
+     h_psi:calbec :     23.64s CPU     23.72s WALL (   65041 calls)
+     vloc_psi     :    508.85s CPU    510.30s WALL (   65041 calls)
+     add_vuspsi   :     22.21s CPU     22.30s WALL (   65041 calls)
 
      General routines
-     calbec       :      8.63s CPU      8.75s WALL (   23154 calls)
-     fft          :      0.41s CPU      0.43s WALL (    1559 calls)
-     ffts         :      0.05s CPU      0.05s WALL (     190 calls)
-     fftw         :    109.44s CPU    110.89s WALL (  411030 calls)
-     davcio       :      0.01s CPU      0.03s WALL (     320 calls)
-
+     calbec       :     23.54s CPU     23.64s WALL (   65041 calls)
+     fft          :      0.30s CPU      0.30s WALL (    1326 calls)
+     fftw         :    498.34s CPU    499.88s WALL ( 1168878 calls)
+     davcio       :      0.02s CPU      0.05s WALL (     320 calls)
+ 
      Parallel routines
-
+ 
      init_vloc    :      0.04s CPU      0.04s WALL (       2 calls)
      init_us_1    :      0.00s CPU      0.00s WALL (       2 calls)
-     add_vuspsi   :      8.57s CPU      8.69s WALL (   23139 calls)
-
+     add_vuspsi   :     22.21s CPU     22.30s WALL (   65041 calls)
+ 
      PRINTING TIMING FROM cRPA ROUTINES: 
-
-     crpa_setup_q :      0.05s CPU      0.06s WALL (       2 calls)
-     crpa_init_q  :      0.11s CPU      0.12s WALL (       2 calls)
-     crpa_solve_l :    139.17s CPU    141.12s WALL (       2 calls)
-     ef_shift     :      0.04s CPU      0.04s WALL (      67 calls)
-     crpa_run_nsc :      1.64s CPU      1.69s WALL (       1 calls)
+ 
+     crpa_setup_q :      0.04s CPU      0.06s WALL (       2 calls)
+     crpa_init_q  :      0.82s CPU      0.83s WALL (       2 calls)
+     crpa_solve_l :    605.96s CPU    607.82s WALL (       2 calls)
+     crpa_run_nsc :      7.10s CPU      7.13s WALL (       1 calls)
      crpa_postpro :      0.00s CPU      0.00s WALL (       2 calls)
-
+ 
      PRINTING TIMING FROM Wannier90 INTERFACE ROUTINES: 
-
-     w90_interpol :      0.11s CPU      0.12s WALL (       9 calls)
-
-     w90_readwrit :      0.03s CPU      0.06s WALL (      64 calls)
-     w90_mult_iqr :      0.04s CPU      0.04s WALL (      60 calls)
-     w90_shift_wf :      0.00s CPU      0.00s WALL (      60 calls)
-
+ 
+     w90_interpol :      0.82s CPU      0.83s WALL (      27 calls)
+ 
+     w90_readwrit :      0.05s CPU      0.10s WALL (      64 calls)
+     w90_mult_iqr :      0.22s CPU      0.23s WALL (     180 calls)
+     w90_shift_wf :      0.01s CPU      0.01s WALL (     180 calls)
+ 
      PRINTING TIMING FROM LR MODULE: 
-
-     sth_kernel   :    137.63s CPU    139.43s WALL (     117 calls)
-     apply_dpot_b :      2.94s CPU      2.99s WALL (     471 calls)
-     ortho        :      0.08s CPU      0.08s WALL (     351 calls)
-     cgsolve      :    132.31s CPU    134.02s WALL (     351 calls)
-     ch_psi       :    130.81s CPU    132.48s WALL (   22965 calls)
-     incdrhoscf   :      2.53s CPU      2.56s WALL (     351 calls)
-     dv_of_drho   :      0.52s CPU      0.55s WALL (     127 calls)
-     mix_pot      :      0.12s CPU      0.15s WALL (     117 calls)
+ 
+     sth_kernel   :    601.83s CPU    603.68s WALL (     108 calls)
+     apply_dpot_b :     13.82s CPU     13.88s WALL (    1332 calls)
+     ortho        :      0.27s CPU      0.27s WALL (     972 calls)
+     cgsolve      :    576.84s CPU    578.60s WALL (     972 calls)
+     ch_psi       :    566.54s CPU    568.21s WALL (   64517 calls)
+     incdrhoscf   :     12.37s CPU     12.39s WALL (     972 calls)
+     dv_of_drho   :      0.63s CPU      0.63s WALL (     118 calls)
+     mix_pot      :      0.22s CPU      0.22s WALL (     108 calls)
      setup_dgc    :      0.04s CPU      0.05s WALL (       2 calls)
      setup_dmuxc  :      0.01s CPU      0.01s WALL (       2 calls)
      setup_nbnd_o :      0.00s CPU      0.00s WALL (       2 calls)
-     cft_wave     :      2.83s CPU      2.89s WALL (   10352 calls)
+     cft_wave     :     12.89s CPU     12.94s WALL (   29396 calls)
+ 
+     HP           :  10m15.66s CPU  10m17.70s WALL
 
-     HP           :   2m21.89s CPU   2m24.06s WALL
-
-
-   This run was terminated on:  17:22:11  30Oct2026            
+ 
+   This run was terminated on:  18: 9:43   2Dec2026            
 
 =------------------------------------------------------------------------------=
    JOB DONE.

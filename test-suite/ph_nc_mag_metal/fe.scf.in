@@ -1,0 +1,25 @@
+ &control
+    calculation = 'scf'
+    prefix = 'fe_nc_mag'
+    pseudo_dir = '../../pseudo'
+    outdir = '../../tempdir/'
+ /
+ &system
+    ibrav = 6, celldm(1) = 5.00, celldm(3) = 2.00, nat = 2, ntyp = 1,
+    noncolin = .true.,
+    starting_magnetization(1) = 0.4,
+    angle1(1) = 0.0, angle2(1) = 0.0,
+    occupations = 'smearing', smearing = 'mv', degauss = 0.03,
+    ecutwfc = 20.0,
+ /
+ &electrons
+    conv_thr = 1.0d-11
+    mixing_beta = 0.4
+ /
+ATOMIC_SPECIES
+Fe 55.847 Fe.pz-n-nc.UPF
+ATOMIC_POSITIONS crystal
+Fe 0.0 0.0 0.00
+Fe 0.0 0.0 0.45
+K_POINTS AUTOMATIC
+2 2 2 0 0 0

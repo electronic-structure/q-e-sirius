@@ -546,8 +546,9 @@ SUBROUTINE elphel (irr, npe, imode0, dvscfins)
            !  selfconsist term which comes from the dependence of D on
            !  V_{eff} on the bare change of the potential
            !
+           call adddvscf (ipert, ik, isolv==2)
+           !
            IF (isolv==1) THEN
-              call adddvscf (ipert, ik, isolv==2)
               !
               ! DFPT+U: add to dvpsi the scf part of the response
               ! Hubbard potential dV_hub
@@ -556,8 +557,6 @@ SUBROUTINE elphel (irr, npe, imode0, dvscfins)
                  IF (.NOT.trans) dnsscf(:,:,:,:,ipert) = dnsscf_all_modes(:,:,:,:,mode)
                  call adddvhubscf (ipert, ik)
               ENDIF
-           !ELSE
-            !  call adddvscf_ph_mag (ipert, ik)
            END IF
            !
            !  reset the original magnetic field if it was changed
@@ -935,7 +934,7 @@ SUBROUTINE elphsum()
   ! map k-points in the IBZ to k-points in the complete uniform grid
   !
   nksfit_real=nksfit/nspin_lsda
-  call lint ( nsym, s, .true., at, bg, npk, 0,0,0, &
+  call lint ( nsym, s, .true., at, bg, nksfit, 0,0,0, &
        nk1fit,nk2fit,nk3fit, nksfit_real, xkfit, 1, nkfit, eqkfit, sfit)
   deallocate (sfit, xkfit, wkfit)
   !

@@ -15,7 +15,7 @@ SUBROUTINE compute_rho( rho, rhoout, segni, nrxx )
    !! \(\text{rho}-|m|\) is always rho-down.
    !
    USE kinds,            ONLY : DP
-   USE noncollin_module, ONLY : lsign, ux
+   USE noncollin_module, ONLY : lsign, ux, ux_computed
    !
    IMPLICIT NONE
    !
@@ -32,6 +32,9 @@ SUBROUTINE compute_rho( rho, rhoout, segni, nrxx )
    !
    REAL(DP) :: ux1, ux2, ux3, amag
    INTEGER :: ir ! counter on mesh points
+   !
+   IF ( .NOT. ux_computed ) CALL errore( 'compute_rho', &
+        'GGA quantization axis (ux, lsign) not set: call compute_ux first', 1 )
    !
    !$acc data present_or_copyin( rho ) present_or_copyout( rhoout, segni )
    !

@@ -20,7 +20,7 @@ subroutine add_zstar_ue (imode0, npe)
   USE uspp,  ONLY : vkb
   USE wvfct, ONLY : npwx
   USE wavefunctions,  ONLY: evc
-  USE noncollin_module,      ONLY: noncolin
+  USE noncollin_module,      ONLY: noncolin, domag
   USE buffers,  ONLY : get_buffer
   USE qpoint,   ONLY: nksq, ikks
   USE eqv,      ONLY: dpsi, dvpsi
@@ -54,7 +54,7 @@ subroutine add_zstar_ue (imode0, npe)
      npw = ngk(ikk)
      npwq = npw
      weight = wk (ikk)
-     if (nksq.gt.1) call get_buffer (evc, lrwfc, iuwfc, ikk)
+     if (nksq.gt.1.or.(noncolin.and.domag)) call get_buffer (evc, lrwfc, iuwfc, ikk)
      call init_us_2 (npw, igk_k(1,ikk), xk (1, ikk), vkb)
      do jpol = 1, 3
         !

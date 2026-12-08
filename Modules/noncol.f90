@@ -40,6 +40,9 @@ MODULE noncollin_module
   !! TRUE if total magnetization is present, FALSE for nonmagnetic calculation
   LOGICAL :: lsign=.FALSE.
   !! if TRUE use the sign feature to calculate rhoup and rhodw
+  LOGICAL :: ux_computed=.FALSE.
+  !! TRUE once compute_ux has set ux and lsign for the current system,
+  !! whether or not a fixed axis was found (lsign)
   INTEGER :: colin_mag = -1
   !! equal to 0 if the system does not have a collinear magnetism
   !! equal to -1 if the collinearity is not checked.
@@ -93,7 +96,6 @@ MODULE noncollin_module
       !
       IF ( ALLOCATED( pointlist) )       DEALLOCATE( pointlist )
       IF ( ALLOCATED( factlist ) )       DEALLOCATE( factlist )
-      IF ( ALLOCATED( m_loc    ) )       DEALLOCATE( m_loc )
       !
     END SUBROUTINE deallocate_noncol
     !

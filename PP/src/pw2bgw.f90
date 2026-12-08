@@ -356,7 +356,7 @@ PROGRAM pw2bgw
   CALL read_file ( )
 
   !CALL setup ()
-  ALLOCATE( m_loc( 3, nat ) )
+  IF ( .NOT. ALLOCATED( m_loc ) ) ALLOCATE( m_loc( 3, nat ) )
   IF ( noncolin ) THEN
      DO na = 1, nat
         !

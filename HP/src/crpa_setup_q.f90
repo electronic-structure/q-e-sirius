@@ -47,10 +47,10 @@ SUBROUTINE crpa_setup_q()
   !   followed by the remaining nrot-nsym sym.ops. of the Bravais  group
   !
   USE kinds,            ONLY : DP
-  USE ions_base,        ONLY : tau, nat, ntyp => nsp, ityp
+  USE ions_base,        ONLY : tau, nat, ntyp => nsp
   USE cell_base,        ONLY : at, bg
   USE io_global,        ONLY : stdout
-  USE lsda_mod,         ONLY : nspin, starting_magnetization
+  USE lsda_mod,         ONLY : nspin
   USE scf,              ONLY : v, vrs, vltot, rho, kedtau
   USE fft_base,         ONLY : dfftp
   USE gvect,            ONLY : ngm
@@ -60,8 +60,7 @@ SUBROUTINE crpa_setup_q()
   USE uspp_param,       ONLY : upf
   USE uspp,             ONLY : nlcc_any, okvan, deeq_nc
   USE constants,        ONLY : degspin, pi, rytoev
-  USE noncollin_module, ONLY : noncolin, domag, m_loc, nspin_mag, &
-                               angle1, angle2, ux
+  USE noncollin_module, ONLY : noncolin, domag, nspin_mag
   USE wvfct,            ONLY : nbnd, et
   USE control_flags,    ONLY : noinv
   USE eqv,              ONLY : dmuxc
@@ -75,7 +74,7 @@ SUBROUTINE crpa_setup_q()
   USE Coul_cut_2D_ph,   ONLY : cutoff_fact_qg
   !
   IMPLICIT NONE
-  INTEGER :: ir, isym, ik, it, na
+  INTEGER :: ir, isym, ik, it
   LOGICAL :: sym(48), magnetic_sym
   !
   CALL start_clock ('crpa_setup_q')
@@ -88,22 +87,9 @@ SUBROUTINE crpa_setup_q()
   !
   nlcc_any = ANY ( upf(1:ntyp)%nlcc )
   !
-  ! 3) Allocate the variable of the local magnetization.
-  !    This is needed in find_sym
-  !
-  IF (.NOT.ALLOCATED(m_loc)) ALLOCATE( m_loc( 3, nat ) )
+  ! 3) Noncollinear magnetism: screened US coefficients with -B_xc
   !
   IF (noncolin.and.domag) THEN
-     DO na = 1, nat
-       !
-       m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                     SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-       m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                     SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-       m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                     COS( angle1(ityp(na)) )
-     END DO
-     ux=0.0_DP
      !
      ! Change the sign of the magnetic field in the screened US coefficients
      ! and save also the coefficients computed with -B_xc.

@@ -132,7 +132,7 @@ SUBROUTINE prepare_q(auxdyn, do_band, do_iq, setup_pw, iq)
      !
      IF ( lgamma .and. .not. elph_mat ) THEN
         !
-        IF ( .NOT. (lgauss .OR. ltetra)) THEN
+        IF ( .NOT. (lgauss .OR. ltetra) .AND. .NOT. (noncolin .AND. domag) ) THEN
            !
            ! ... in the case of an insulator at q=0 one has to calculate
            ! ... the dielectric constant and the Born eff. charges
@@ -144,8 +144,12 @@ SUBROUTINE prepare_q(auxdyn, do_band, do_iq, setup_pw, iq)
            !
         ELSE
            !
-           ! For a metal no electric field perturbation is available
+           ! For a metal, or with noncollinear magnetism (not implemented),
+           ! no electric field perturbation is available
            !
+           IF ( noncolin .AND. domag .AND. .NOT. (lgauss .OR. ltetra) ) &
+              WRITE( stdout, '(/,5X,"Noncollinear magnetism: dielectric tensor and &
+                 &effective charges are not computed")' )
            epsil = .FALSE.
            zeu   = .FALSE.
            zue   = .FALSE.

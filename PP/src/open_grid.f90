@@ -116,7 +116,7 @@ PROGRAM open_grid
   CALL dft_force_hybrid(exx_status_back)
 
   magnetic_sym = noncolin .AND. domag 
-  ALLOCATE(m_loc(3,nat))
+  IF (.NOT. ALLOCATED(m_loc)) ALLOCATE(m_loc(3,nat))
   IF (noncolin.and.domag) THEN
      DO na = 1, nat
         m_loc(1,na) = starting_magnetization(ityp(na)) * &

@@ -60,7 +60,7 @@ SUBROUTINE setup()
   USE symm_base,          ONLY : s, t_rev, irt, nrot, nsym, invsym, nosym, &
                                  d1,d2,d3, time_reversal, sname, set_sym_bl, &
                                  find_sym, inverse_s, no_t_rev, fft_fact,  &
-                                 allfrac
+                                 allfrac, ft
   USE wvfct,              ONLY : nbnd, nbndx
   USE control_flags,      ONLY : tr2, ethr, lscf, lbfgs, lmd, david, lecrpa,  &
                                  isolve, niter, noinv, ts_vdw, tstress, &
@@ -80,7 +80,7 @@ SUBROUTINE setup()
   USE lsda_mod,           ONLY : lsda, nspin, current_spin, isk, &
                                  starting_magnetization
   USE noncollin_module,   ONLY : noncolin, domag, npol, i_cons, m_loc, &
-                                 angle1, angle2, bfield, ux, nspin_lsda, &
+                                 bfield, nspin_lsda, &
                                  nspin_gga, nspin_mag, lspinorb, colin_mag
   USE qexsd_module,       ONLY : qexsd_readschema
   USE qexsd_copy,         ONLY : qexsd_copy_efermi
@@ -110,7 +110,7 @@ SUBROUTINE setup()
   IMPLICIT NONE
   !
   INTEGER  :: na, is, ierr, ibnd, ik, nrot_, nbnd_, nr3, nk_, natomwfc 
-  LOGICAL  :: magnetic_sym, skip_equivalence=.FALSE.
+  LOGICAL  :: magnetic_sym, berry_grid, skip_equivalence=.FALSE.
   REAL(DP) :: iocc, ionic_charge, one
   REAL(DP) :: bg_inv(3, 3)
   !
@@ -277,20 +277,7 @@ SUBROUTINE setup()
      if (gamma_only) call errore('setup', &
                                  'gamma_only and noncolin not allowed',1)
      !
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     !
-     !  initialize the quantization direction for gga
-     !
-     ux=0.0_DP
-     if (xclib_dft_is('gradient')) call compute_ux(m_loc,ux,nat)
+     CALL set_m_loc_and_ux_nc( )
      !
   ELSE
      !
@@ -556,6 +543,8 @@ SUBROUTINE setup()
   !
   ! ... Automatic generation of k-points (if required)
   !
+  berry_grid = lberry .AND. nks_start == 0 .AND. .NOT. ( lelfield .OR. lorbm )
+  !
   IF ( nks_start == 0 ) THEN
      !
      IF (lelfield .OR. lorbm) THEN
@@ -567,10 +556,7 @@ SUBROUTINE setup()
         !
      ELSE IF (lberry ) THEN
         !
-        CALL kp_strings( nppstr, gdir, nrot_, s, bg, npk, &
-                         k1, k2, k3, nk1, nk2, nk3, nkstot, xk, wk )
-        nosym = .TRUE.
-        nrot_ = 1
+        ! ... Generate Berry strings after finding the crystal symmetries.
         !
      ELSE
         !
@@ -610,8 +596,6 @@ SUBROUTINE setup()
      END IF
   END IF
   !
-  CALL add_additional_kpoints(nkstot, npk, xk, wk)
-  !
   IF ( nat==0 ) THEN
      !
      nsym=nrot
@@ -642,12 +626,22 @@ SUBROUTINE setup()
   IF ( nsym > 1 .AND. ibrav == 0 ) CALL infomsg('setup', &
        'using ibrav=0 with symmetry is DISCOURAGED, use correct ibrav instead')
   !
+  IF ( berry_grid ) THEN
+     CALL kp_strings( nppstr, gdir, nsym, time_reversal, s, t_rev, ft, bg, npk, &
+                      k1, k2, k3, nk1, nk2, nk3, nkstot, xk, wk )
+  END IF
+  !
+  CALL add_additional_kpoints(nkstot, npk, xk, wk)
+  !
   ! ... Input k-points are assumed to be  given in the IBZ of the Bravais
   ! ... lattice, with the full point symmetry of the lattice.
   ! ... If some symmetries of the lattice are missing in the crystal,
   ! ... "irreducible_BZ" computes the missing k-points.
   !
-  IF ( .NOT. lbands ) THEN
+  ! ... Berry strings already use crystal symmetries: preserve their order
+  ! ... and weights instead of unfolding individual points.
+  !
+  IF ( .NOT. lbands .AND. .NOT. berry_grid ) THEN
      CALL irreducible_BZ (nrot_, s, nsym, time_reversal, &
                           magnetic_sym, at, bg, npk, nkstot, xk, wk, t_rev )
   ELSE

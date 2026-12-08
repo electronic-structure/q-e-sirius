@@ -26,16 +26,14 @@ subroutine kcw_setup
   !
   !
   USE kinds,             ONLY : DP
-  USE ions_base,         ONLY : nat, ityp
   USE io_files,          ONLY : tmp_dir
-  USE lsda_mod,          ONLY : nspin, starting_magnetization, lsda, isk
+  USE lsda_mod,          ONLY : nspin, lsda, isk
   USE scf,               ONLY : v, vrs, vltot,  kedtau
   USE fft_base,          ONLY : dfftp, dffts
   USE gvecs,             ONLY : doublegrid, ngms
-  USE noncollin_module,  ONLY : domag, noncolin, m_loc, angle1, angle2, ux, nspin_lsda, nspin_gga, nspin_mag, npol
+  USE noncollin_module,  ONLY : nspin_lsda, nspin_gga, nspin_mag, npol
   USE gvect,             ONLY : ig_l2g, mill !!, ngm
   USE wvfct,             ONLY : nbnd
-  USE xc_lib,            ONLY : xclib_dft_is
   !
   USE units_lr,          ONLY : iuwfc
   USE wvfct,             ONLY : npwx
@@ -77,7 +75,7 @@ subroutine kcw_setup
   !
   implicit none
   !
-  integer :: na, i, ik, ip, ipp, iq_ibz
+  integer :: i, ik, ip, ipp, iq_ibz
   ! counters
   !
   INTEGER   :: lrwfc, iun_qlist, iun_qlist_ibz
@@ -134,25 +132,6 @@ subroutine kcw_setup
   ! ... Computes the total local potential (external+scf) on the smooth grid
   !
   CALL set_vrs (vrs, vltot, v%of_r, kedtau, v%kin_r, dfftp%nnr, nspin_mag, doublegrid)
-  !
-  !  ... If necessary calculate the local magnetization. This information is
-  !      needed in find_sym
-  !
-  IF (.not.ALLOCATED(m_loc)) ALLOCATE( m_loc( 3, nat ) )
-  IF (noncolin.and.domag) THEN
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     ux=0.0_DP
-     IF ( xclib_dft_is('gradient') ) CALL compute_ux(m_loc,ux,nat)
-     !if (dft_is_gradient()) call compute_ux(m_loc,ux,nat)
-  ENDIF
   !
   CALL kcw_R_points ()
   !

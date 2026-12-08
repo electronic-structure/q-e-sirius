@@ -56,7 +56,7 @@ subroutine phq_setup
   USE io_global,     ONLY : ionode, stdout
   USE io_files,      ONLY : tmp_dir
   USE klist,         ONLY : xk, nks, nkstot
-  USE lsda_mod,      ONLY : nspin, starting_magnetization
+  USE lsda_mod,      ONLY : nspin
   USE scf,           ONLY : v, vrs, vltot, kedtau, rho
   USE dfunct,        ONLY : newd
   USE fft_base,      ONLY : dfftp
@@ -66,7 +66,7 @@ subroutine phq_setup
                             sr, invs, inverse_s, d1, d2, d3, check_grid_sym
   USE uspp_param,    ONLY : upf
   USE uspp,          ONLY : nlcc_any, deeq_nc, okvan
-  USE noncollin_module, ONLY : noncolin, domag, m_loc, angle1, angle2, ux
+  USE noncollin_module, ONLY : noncolin, domag, m_loc
   USE nlcc_ph,       ONLY : drc
   USE control_ph,    ONLY : search_sym, start_irr, &
                             last_irr, all_done,  trans, epsil, recover, &
@@ -153,22 +153,17 @@ subroutine phq_setup
   nlcc_any = ANY ( upf(1:ntyp)%nlcc )
   if (nlcc_any) allocate (drc( ngm, ntyp))
   !
-  ! 2) If necessary calculate the local magnetization. This information is
-  !      needed in find_sym
+  ! 2) m_loc, written to the xml dynamical matrix file: set by read_file in
+  !    the noncollinear case, zero otherwise
   !
-  IF (.not.ALLOCATED(m_loc)) ALLOCATE( m_loc( 3, nat ) )
+  IF (.NOT. ALLOCATED(m_loc)) THEN
+     ALLOCATE( m_loc( 3, nat ) )
+     m_loc = 0.0_DP
+  ENDIF
+  !
+  !    Noncollinear magnetism: screened US coefficients with -B_xc
+  !
   IF (noncolin.and.domag) THEN
-     DO na = 1, nat
-        !
-        m_loc(1,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * COS( angle2(ityp(na)) )
-        m_loc(2,na) = starting_magnetization(ityp(na)) * &
-                      SIN( angle1(ityp(na)) ) * SIN( angle2(ityp(na)) )
-        m_loc(3,na) = starting_magnetization(ityp(na)) * &
-                      COS( angle1(ityp(na)) )
-     END DO
-     ux=0.0_DP
-     if (xclib_dft_is('gradient')) call compute_ux(m_loc,ux,nat)
      IF (okvan) THEN
 !
 !  Change the sign of the magnetic field in the screened US coefficients

@@ -121,6 +121,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
                                     sternheimer_kernel_twochem, dbecsum_cond, &
                                     dbecsum_cond_nc, drhos_cond, ef_shift_wfc_twochem
    USE localdos_mod,         ONLY : localdos_new
+   USE constrained_dfpt,     ONLY : cdfpt
    !
    IMPLICIT NONE
    !
@@ -216,9 +217,11 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
    ALLOCATE(dvscftmp(dfftp%nnr, nspin_mag, npert))
    IF (noncolin) ALLOCATE(dbecsum_nc(nhm, nhm, nat, nspin, npert))
    IF (noncolin .AND. domag) ALLOCATE(dbecsum_nc_trev(nhm, nhm, nat, nspin, npert))
-   IF (noncolin .AND. domag .AND. okvan) THEN
-      ALLOCATE(int3_nc_save(nhm, nhm, nat, nspin_mag, npert, 2))
-   ENDIF
+   !
+   ! int3_nc_save is owned by the caller: elphel reads it after dfpt_kernel returns.
+   !
+   IF (noncolin .AND. domag .AND. okvan .AND. .NOT. ALLOCATED(int3_nc_save)) &
+      CALL errore('dfpt_kernel', 'int3_nc_save must be allocated by the caller', 1)
    !
    ! Allocate temporary variables for mixing
    !
@@ -239,7 +242,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
    !
    ! if q=0 for a metal: allocate and compute local DOS at Ef
    !
-   lmetq0 = (lgauss .OR. ltetra) .AND. lgamma
+   lmetq0 = (lgauss .OR. ltetra) .AND. lgamma .AND. .NOT. finite_freq .AND. .NOT. cdfpt
    IF (lmetq0) THEN
       CALL allocate_dfpt_ldos(ldos_data)
       CALL localdos_new(ldos_data,ef)
@@ -532,9 +535,6 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
    DEALLOCATE(dvscftmp)
    IF (noncolin) DEALLOCATE(dbecsum_nc)
    IF (noncolin .AND. domag) DEALLOCATE(dbecsum_nc_trev)
-   IF (noncolin .AND. domag .AND. okvan) THEN
-      DEALLOCATE(int3_nc_save)
-   ENDIF
    DEALLOCATE(mixin)
    DEALLOCATE(mixout)
    !

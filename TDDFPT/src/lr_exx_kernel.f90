@@ -900,7 +900,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   !
   !------------------------------------------------------------------
   !
-
+  USE fft_wave, ONLY: wave_g2r
   IMPLICIT NONE
   
   COMPLEX(KIND=DP),DIMENSION(:), INTENT(IN)  :: psi
@@ -917,9 +917,21 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   INTEGER                  :: nrec
   INTEGER                  :: i,j     
   !
+  ! Batching variables 
+  INTEGER                  :: hm_wave(3)     
+  ! hm_wave is used to pass npw_ to wave_g2r otherwise
+  ! it uses dfftt%ngm in the non-batched case
+  INTEGER :: incr, hm_vec(3), group_size
+  COMPLEX(DP), ALLOCATABLE :: psitemp_b(:), pseudo_dens_c_b(:), vhart_b(:) 
+  !
+  CALL start_clock('k1d_term_gamma')
+  !
   npw_=npwt
   ngm_=dfftt%ngm
   nnr_=dfftt%nnr
+  hm_wave(1) = 1
+  hm_wave(2) = npw_
+  hm_wave(3) = 1
   !   
   !$acc data create( vhart(1:nnr_,1:nspin) &
   !$acc& ,pseudo_dens_c(1:nnr_),psitemp(1:nnr_),psi_int(1:nnr_,1:nbnd)) &
@@ -945,33 +957,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
           & DBLE(red_revc0(1:nnr_,ibnd,1)), kind=DP )
      !$acc end kernels
      !
-     !$acc host_data use_device(pseudo_dens_c)
-     CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-     !$acc end host_data
-     !
-     DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i=1,ngm_
-                vhart(dfftt%nl(i),is) =&
-                & pseudo_dens_c(dfftt%nl(i)) *&
-                & fac_in(i)
-           enddo
-           IF (gamma_only) THEN
-                   !$acc parallel loop
-                   do i=1,ngm_   
-                        vhart(dfftt%nlm(i),is) = &
-                        & pseudo_dens_c(dfftt%nlm(i)) *&
-                        & fac_in(i)
-                   enddo
-           ENDIF
-           !
-           !  and transformed back to real space
-           ! 
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart(:,is), dfftt)
-           !$acc end host_data
-     ENDDO 
+     CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
      !
      ! Finally return the interaction psi_int for terms:
      ! ibnd,   ibnd,   ibnd 
@@ -994,34 +980,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      pseudo_dens_c(1:nnr_) = CMPLX( w2*AIMAG(red_revc0(1:nnr_,ibnd,1)) *&
           & AIMAG(red_revc0(1:nnr_,ibnd,1)), 0.0d0, kind=DP )
      !$acc end kernels
-     !$acc host_data use_device(pseudo_dens_c)
-     CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-     !$acc end host_data
      !
-     
-     DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i = 1,ngm_
-                vhart(dfftt%nl(i),is) =&
-                & pseudo_dens_c(dfftt%nl(i)) *&
-                & fac_in(i)
-           enddo
-           IF (gamma_only) THEN
-                !$acc parallel loop   
-                do i = 1,ngm_   
-                     vhart(dfftt%nlm(i),is) = &
-                     & pseudo_dens_c(dfftt%nlm(i)) *&
-                     & fac_in(i)
-                enddo
-           ENDIF
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data 
-     ENDDO
+     CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
      !
      ! Finally return the interaction psi_int for term:
      ! ibnd+1, ibnd+1, ibnd+1
@@ -1032,67 +992,55 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
      !$acc end kernels
      !
      !
-     ! start second loop over bands
-     !  
-     DO ibnd2=1,ibnd-1,1  
+     ! start second loop over bands 
+#if defined(__CUDA)
+     incr = dfftt%batchsize
+#else 
+     incr=1
+#endif 
+     ALLOCATE (pseudo_dens_c_b(nnr_*incr), psitemp_b(nnr_*incr), &
+            &  vhart_b(nnr_*incr))
+     !$acc data create (pseudo_dens_c_b, psitemp_b, &
+     !$acc& vhart_b ) 
+     DO ibnd2=1,ibnd-1,incr
+        !
+        group_size = MIN(incr, ibnd-ibnd2)
+        hm_vec(1) = group_size
+        hm_vec(2) = npw_
+        hm_vec(3) = group_size
         !
         ! calculate vhart for couples ibnd,ibnd2 and ibnd+1,ibnd2
         !
         !$acc kernels
-        vhart(:,:) = (0.d0,0.d0)
-        pseudo_dens_c(:) = (0.d0,0.d0)
+        vhart_b(:) = (0.d0,0.d0)
+        pseudo_dens_c_b(:) = (0.d0,0.d0)
         !$acc end kernels
         !
         ! The following code is to check if the value of ibnd2 is even or odd
         ! and therefore whether the REAL or IMAGINARY part of red_revc0 is to be
         ! used. This is because red_revc0 is stored using gamma_tricks.
         !
-        IF (MOD(ibnd2,2)==1) THEN
-           !$acc kernels
-           pseudo_dens_c(1:nnr_) = CMPLX( w1*DBLE(red_revc0(1:nnr_,ibnd,1)) *&
-                & DBLE(red_revc0(1:nnr_,ibnd2,1)), &
-                & w2*AIMAG(red_revc0(1:nnr_,ibnd, 1)) *&
-                & DBLE(red_revc0(1:nnr_,ibnd2,1)), kind=DP )
-           !$acc end kernels
-        ELSE
-           !$acc kernels
-           pseudo_dens_c(1:nnr_) = CMPLX( w1*DBLE(red_revc0(1:nnr_,ibnd,1)) *&
-                &AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
-                &w2*AIMAG(red_revc0(1:nnr_,ibnd,1)) *&
-                &AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
-           !$acc end kernels 
-        ENDIF
-        !
-        !$acc host_data use_device(pseudo_dens_c)
-        CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-        !$acc end host_data
-        !
-        ! hartree contribution is computed in reciprocal space
-        !
-        DO is = 1, nspin
-           !
+        DO i = 0, group_size-1
+        IF (MOD(ibnd2+i,2)==1) THEN
            !$acc parallel loop
-           do i = 1,ngm_
-           vhart(dfftt%nl(i),is) =&
-                & pseudo_dens_c(dfftt%nl(i)) *&
-                & fac_in(i) 
-           enddo
-           IF (gamma_only) THEN 
-                !$acc parallel loop
-                do i = 1,ngm_
-                     vhart(dfftt%nlm(i),is) = &
-                     & pseudo_dens_c(dfftt%nlm(i)) *&
-                     & fac_in(i) 
-                enddo 
-           ENDIF
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data 
-           !
+           DO j = 1, nnr_
+              pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(red_revc0(j,ibnd,1)) *&
+                & DBLE(red_revc0(j,ibnd2+i,1)), &
+                & w2*AIMAG(red_revc0(j,ibnd, 1)) *&
+                & DBLE(red_revc0(j,ibnd2+i,1)), kind=DP ) 
+           ENDDO
+        ELSE
+           !$acc parallel loop
+           DO j = 1, nnr_
+              pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(red_revc0(j,ibnd,1)) *&
+                &AIMAG(red_revc0(j,ibnd2+i-1,1)),&
+                &w2*AIMAG(red_revc0(j,ibnd,1)) *&
+                &AIMAG(red_revc0(j,ibnd2+i-1,1)), kind=DP )
+           ENDDO
+        ENDIF
         ENDDO
+        !
+        CALL convolution(pseudo_dens_c_b(:), vhart_b(:), fac_in(:), dfftt,howmany=group_size)
         !
         ! Finally return the interaction psi_int for terms:
         ! ibnd,   ibnd,   ibnd2
@@ -1100,24 +1048,40 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         ! ibnd2,  ibnd2,  ibnd
         ! ibnd2,  ibnd2,  ibnd+1
         !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & + DBLE(vhart(1:nnr_, 1)) * DBLE(psi(1:nnr_)) &
-             & + AIMAG(vhart(1:nnr_,1)) * AIMAG(psi(1:nnr_))
-        !$acc end  kernels
-        ! 
-        CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        !$acc parallel loop collapse(2)
+        DO i = 0, group_size-1
+           DO j = 1, nnr_
+              !
+              psi_int(j,ibnd2+i) = psi_int(j,ibnd2+i) &
+                   & + DBLE(vhart_b(j+i*nnr_)) * DBLE(psi(j)) &
+                   & + AIMAG(vhart_b(j+i*nnr_)) * AIMAG(psi(j))
+           ENDDO
+        ENDDO   
+        ! Since psitemp_b is processed below with DBLE, 
+        ! each real band has to be processed on its own. 
+        ! The  packing of two real bands in a single complex FFT
+        ! is disabled via the unpaired logical 
+        ! argument (see the comments in wave_g2r def in Modules/fft_wave.f90)
+        CALL wave_g2r(orbital(1:npw_,ibnd2:ibnd2+group_size-1),psitemp_b,dfftt, howmany_set=hm_vec, unpaired=.TRUE.)
         !
         !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd) = psi_int(1:nnr_,ibnd) &
-             & + DBLE(vhart(1:nnr_, 1)) * DBLE(psitemp(1:nnr_))
+        !$acc parallel loop collapse(2) 
+        DO i = 0, group_size-1
+           DO j = 1, nnr_
+              !$acc atomic update
+              psi_int(j,ibnd) = psi_int(j,ibnd) &
+               & + DBLE(vhart_b(j +i*nnr_)) * DBLE(psitemp_b(i*nnr_+j))
+              !$acc atomic update              
+              psi_int(j,ibnd+1) = psi_int(j,ibnd+1) &
+               & + AIMAG(vhart_b(j + i*nnr_)) * DBLE(psitemp_b(i*nnr_+j))
+           ENDDO
+        ENDDO 
         !
-        psi_int(1:nnr_,ibnd+1) = psi_int(1:nnr_,ibnd+1) &
-             & + AIMAG(vhart(1:nnr_, 1)) * DBLE(psitemp(1:nnr_))
-        !$acc end kernels
-        !
-     ENDDO 
+     ENDDO
+     ! 
+     !$acc end data
+     DEALLOCATE(psitemp_b, pseudo_dens_c_b, vhart_b)
+     ! 
   ELSE
      !
      ! calculate vhart for couple ibnd,ibnd 
@@ -1129,33 +1093,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
           & DBLE(red_revc0(1:nnr_,ibnd,1)), 0.0d0, kind=DP )
      !$acc end kernels
      !
-     !$acc host_data use_device(pseudo_dens_c)
-     CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-     !$acc end host_data 
-     !
-     DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i = 1,ngm_
-                vhart(dfftt%nl(i),is) =&
-                & pseudo_dens_c(dfftt%nl(i)) *&
-                & fac_in(i)
-           enddo
-           IF (gamma_only) THEN
-                !$acc parallel loop
-                do i = 1,ngm_
-                     vhart(dfftt%nlm(i),is) = &
-                     & pseudo_dens_c(dfftt%nlm(i)) *&
-                     & fac_in(i)
-                enddo
-           ENDIF
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data 
-     ENDDO
+     CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
      !
      ! Finally return the interaction psi_int for term:
      ! ibnd,   ibnd,   ibnd
@@ -1193,36 +1131,7 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
            !$acc end kernels
         ENDIF
         !
-        !$acc host_data use_device(pseudo_dens_c)
-        CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-        !$acc end host_data 
-        !
-        ! hartree contribution is computed in reciprocal space
-        !
-        DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i = 1,ngm_
-                vhart(dfftt%nl(i),is) =&
-                & pseudo_dens_c(dfftt%nl(i)) *&
-                & fac_in(i)
-           enddo
-           IF (gamma_only) THEN 
-                !$acc parallel loop
-                do i = 1,ngm_
-                     vhart(dfftt%nlm(i),is) = &
-                     & pseudo_dens_c(dfftt%nlm(i)) *&
-                     & fac_in(i)
-                enddo 
-           ENDIF
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data 
-           !
-        ENDDO
+        CALL convolution(pseudo_dens_c(:), vhart(:,1), fac_in(:), dfftt)
         !
         ! Finally return the interaction psi_int for terms:
         ! ibnd, ibnd,  ibnd2
@@ -1232,8 +1141,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
         psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
              & + DBLE(vhart(1:nnr_, 1)) * DBLE(psi(1:nnr_))
         !$acc end kernels
-        !
-        CALL invfft_orbital_ibnd2_gamma(orbital(:,:), psitemp, ibnd2, npw_, dfftt)
+        ! 
+        CALL wave_g2r(orbital(1:npw_, ibnd2:ibnd2),psitemp,dfftt,howmany_set=hm_wave)
         !
         !
         !$acc kernels
@@ -1247,6 +1156,8 @@ SUBROUTINE k1d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, orbital, psi_int)
   !
   
   !$acc end data 
+  !
+  CALL stop_clock('k1d_term_gamma')
   !
 END SUBROUTINE k1d_term_gamma_sr
 !
@@ -1338,8 +1249,13 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   !
   ! Workspaces
   !
-  INTEGER                  :: ibnd2, is, npw_,ngm_, nnr_,i
+  INTEGER                  :: ibnd2, is, npw_,ngm_, nnr_,i,j
   !
+  ! Batching
+  INTEGER incr, group_size
+  COMPLEX(DP), ALLOCATABLE :: pseudo_dens_c_b(:), vhart_b(:) 
+  !
+  CALL start_clock('k2d_term_gamma')
   nnr_ = dfftt%nnr
   ngm_ = dfftt%ngm
   npw_ = npwt
@@ -1353,127 +1269,81 @@ SUBROUTINE k2d_term_gamma_sr(w1, w2, psi, fac_in, ibnd, interaction, psi_int)
   psi_int = 0.d0
   !$acc end kernels
   !
+  ! 
   !
-  DO ibnd2=1,nbnd,1
+#if defined(__CUDA)
+  incr = dfftt%batchsize
+#else 
+  incr=1
+#endif 
+  ! These allocations should not be in a frequently called loop
+  ! such as this one, but the impact on the runtime seems to be 
+  ! negligible. In the future it would be better to move them 
+  ! at the module level. 
+  ALLOCATE (pseudo_dens_c_b(nnr_*incr), &
+         &  vhart_b(nnr_*incr))
+  ! 
+  !$acc data create (pseudo_dens_c_b, &
+  !$acc& vhart_b )
+  DO ibnd2=1,nbnd,incr
+     !
+     !
+     group_size = MIN(incr, nbnd-ibnd2+1)
+     !
      !
      ! Set up the pseudo density for this Hartree like interaction.
      !
      !$acc kernels
-     vhart(:,:) = (0.d0,0.d0)
-     pseudo_dens_c(:) = (0.d0,0.d0)
+     vhart_b(:) = (0.d0,0.d0)
+     pseudo_dens_c_b(:) = (0.d0,0.d0)
      !$acc end kernels
      !
      ! The following code is to check if the value of ibnd2 is even or odd
      ! and therefore whether the REAL or IMAGINARY part of red_revc0 is to be
      ! used. This is because red_revc0 is stored using gamma_tricks.
      !
-     IF (MOD(ibnd2,2)==1) THEN
-        !$acc kernels     
-        pseudo_dens_c(1:nnr_) = CMPLX( &
-             & w1*DBLE(psi(1:nnr_))*DBLE(red_revc0(1:nnr_,ibnd2,1)),&
-             & w2*AIMAG(psi(1:nnr_))*DBLE(red_revc0(1:nnr_,ibnd2,1)), kind=DP )
-        !$acc end kernels
-        !
-        !$acc host_data use_device(pseudo_dens_c)
-        CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-        !$acc end host_data
-        !
-        ! hartree contribution is computed in reciprocal space
-        !
-        DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i = 1,ngm_
-              !
-              vhart(dfftt%nl(i),is) = pseudo_dens_c(dfftt%nl(i)) * fac_in(i)
-              !
-           enddo
-           !
-           IF (gamma_only) THEN
-                !
-                !$acc parallel loop
-                do i = 1,ngm_
-                   !   
-                   vhart(dfftt%nlm(i),is) = &
-                   & pseudo_dens_c(dfftt%nlm(i)) *&
-                   & fac_in(i)
-                   !
-                enddo
-           ENDIF     
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data
-           !
+     DO i = 0, group_size-1
+     IF (MOD(ibnd2+i,2)==1) THEN
+        !$acc parallel loop
+        DO j = 1, nnr_
+           pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(psi(j)) *&
+             & DBLE(red_revc0(j,ibnd2+i,1)), &
+             & w2*AIMAG(psi(j)) *&
+             & DBLE(red_revc0(j,ibnd2+i,1)), kind=DP ) 
         ENDDO
-        !
-        !
-        ! Finally return the interaction
-        !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-        !
-        !$acc end kernels
-     ELSE     
-        !$acc kernels     
-        pseudo_dens_c(1:nnr_) = CMPLX( &
-             & w1*DBLE(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)),&
-             & w2*AIMAG(psi(1:nnr_))*AIMAG(red_revc0(1:nnr_,ibnd2-1,1)), kind=DP )
-        !$acc end kernels
-        !
-        !$acc host_data use_device(pseudo_dens_c)
-        CALL fwfft ('Rho', pseudo_dens_c, dfftt)
-        !$acc end host_data
-        !
-        ! hartree contribution is computed in reciprocal space
-        !
-        DO is = 1, nspin
-           !
-           !$acc parallel loop
-           do i=1,ngm_
-           !
-           vhart(dfftt%nl(i),is) = pseudo_dens_c(dfftt%nl(i)) * fac_in(i)
-           !
-           enddo
-           IF (gamma_only) THEN
-                !
-                !$acc parallel loop   
-                do i = 1,ngm_
-                !
-                vhart(dfftt%nlm(i),is) = &
-                & pseudo_dens_c(dfftt%nlm(i)) *&
-                & fac_in(i)
-                !
-                enddo
-           ENDIF
-           !
-           !  and transformed back to real space
-           !
-           !$acc host_data use_device(vhart)
-           CALL invfft ('Rho', vhart (:, is), dfftt)
-           !$acc end host_data
-           !
+     ELSE
+        !$acc parallel loop
+        DO j = 1, nnr_
+           pseudo_dens_c_b(i*nnr_+j) = CMPLX( w1*DBLE(psi(j)) *&
+             &AIMAG(red_revc0(j,ibnd2+i-1,1)),&
+             &w2*AIMAG(psi(j)) *&
+             &AIMAG(red_revc0(j,ibnd2+i-1,1)), kind=DP )
         ENDDO
-        !
-        !
-        ! Finally return the interaction
-        !
-        !$acc kernels
-        psi_int(1:nnr_,ibnd2) = psi_int(1:nnr_,ibnd2) &
-             & +DBLE(vhart(1:nnr_,1)) * DBLE(red_revc0(1:nnr_,ibnd,1)) &
-             & +AIMAG(vhart(1:nnr_,1)) * AIMAG(red_revc0(1:nnr_,ibnd,1))
-        !$acc end kernels
-        !
      ENDIF
+     ENDDO
      !
+     CALL convolution(pseudo_dens_c_b(:), vhart_b(:), fac_in(:), dfftt,howmany=group_size)
+     !
+     !
+     ! Finally return the interaction
+     !
+     !$acc parallel loop collapse(2)
+     DO i = 0, group_size-1
+        DO j = 1, nnr_
+           !
+           psi_int(j,ibnd2+i) = psi_int(j,ibnd2+i) &
+                & +DBLE(vhart_b(j+i*nnr_)) * DBLE(red_revc0(j,ibnd,1)) &
+                & +AIMAG(vhart_b(j+i*nnr_)) * AIMAG(red_revc0(j,ibnd,1)) 
+        ENDDO
+     ENDDO
      !
   ENDDO
+  !$acc end data
+  DEALLOCATE(pseudo_dens_c_b, vhart_b)
   !
   !$acc end data 
+  ! 
+  CALL stop_clock('k2d_term_gamma')
   !
 END SUBROUTINE k2d_term_gamma_sr
 !
@@ -1636,33 +1506,91 @@ SUBROUTINE fwfft_orbital_custom_gamma(orbital, ibnd, nbnd, npwt, dfftt)
   !
 END SUBROUTINE fwfft_orbital_custom_gamma
 
-SUBROUTINE invfft_orbital_ibnd2_gamma(orbital, psitemp, ibnd2, npwt, dfftt)
-
-  USE kinds,        ONLY : DP
-  USE fft_types,    ONLY : fft_type_descriptor
-
+SUBROUTINE convolution(in_r, out_r, f_g, dfftt, howmany)
+  USE kinds, ONLY : DP
+  USE fft_types, ONLY : fft_type_descriptor 
   IMPLICIT NONE
-
-  COMPLEX(DP), INTENT(IN)    :: orbital(:,:)
-  INTEGER, INTENT(IN)        :: ibnd2, npwt
-  TYPE(fft_type_descriptor), INTENT(IN)  :: dfftt
-  COMPLEX(DP), INTENT(OUT)   :: psitemp(:) 
   !
-  !$acc data copyin(orbital(1:npwt,ibnd2)) copyout(psitemp)
-  !$acc kernels
-  psitemp=(0.0_dp, 0.0_dp) 
+  ! fwfft overwrites in_r with its Fourier transform
+  COMPLEX(DP), INTENT(INOUT)  :: in_r(:)
+  ! out_r(:) must be zeroed when convolution is called
+  ! only the nl and nlm components are set before the invfft
+  COMPLEX(DP), INTENT(INOUT) :: out_r(:)  
+  REAL(DP), INTENT(IN) :: f_g(:)
+  TYPE(fft_type_descriptor), INTENT(IN) :: dfftt
+  INTEGER, OPTIONAL, INTENT(IN) :: howmany
+  INTEGER :: ngm_, nnr_, j, i
   !
-  psitemp(dfftt%nl(1:npwt))  = orbital(1:npwt,ibnd2)
-  psitemp(dfftt%nlm(1:npwt)) = CONJG(orbital(1:npwt,ibnd2))
-  !$acc end kernels
+  CALL start_clock('convolution')
   !
-  !$acc host_data use_device(psitemp)
-  CALL invfft ('Wave', psitemp, dfftt)
-  !$acc end host_data 
+  ngm_=dfftt%ngm
+  nnr_=dfftt%nnr
   !
+  ! in_r(:) is copied back on host to match the CPU behaviour of the code
+  !$acc data copyin(f_g(:)) copy(in_r(:),out_r(:))
+  IF (PRESENT(howmany)) THEN
+     !
+     !$acc host_data use_device(in_r)
+     CALL fwfft('Rho', in_r, dfftt, howmany=howmany)
+     !$acc end host_data
+     !
+     !$acc parallel loop collapse(2)
+     DO i = 0, howmany-1
+        DO j = 1,ngm_
+           out_r(dfftt%nl(j)+i*nnr_) =&
+              & in_r(dfftt%nl(j)+i*nnr_) *&
+              & f_g(j)
+        ENDDO 
+     ENDDO
+     !
+     IF (gamma_only) THEN
+        !
+        !$acc parallel loop collapse(2)
+        DO i = 0, howmany-1
+           DO j =1,ngm_
+              out_r(dfftt%nlm(j)+i*nnr_) = &
+              & in_r(dfftt%nlm(j)+i*nnr_) *&
+              & f_g(j) 
+           ENDDO
+        ENDDO
+     ENDIF
+     !
+     !$acc host_data use_device(out_r)
+     CALL invfft('Rho', out_r, dfftt, howmany=howmany)
+     !$acc end host_data
+     !
+  ELSE
+     !
+     !$acc host_data use_device(in_r)
+     CALL fwfft('Rho', in_r, dfftt)
+     !$acc end host_data
+     !
+     !$acc parallel loop
+     DO j = 1,ngm_
+        out_r(dfftt%nl(j)) =&
+           & in_r(dfftt%nl(j)) *&
+           & f_g(j)
+     ENDDO 
+     !
+     IF (gamma_only) THEN
+        !
+        !$acc parallel loop
+        DO j =1,ngm_
+           out_r(dfftt%nlm(j)) = &
+           & in_r(dfftt%nlm(j)) *&
+           & f_g(j) 
+        ENDDO
+     ENDIF
+     !
+     !$acc host_data use_device(out_r)
+     CALL invfft('Rho', out_r, dfftt)
+     !$acc end host_data
+     !
+  ENDIF
   !$acc end data
-  RETURN
   !
-END SUBROUTINE invfft_orbital_ibnd2_gamma
+  CALL stop_clock('convolution')
+  !
+END SUBROUTINE convolution
 
 END MODULE lr_exx_kernel

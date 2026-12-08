@@ -1230,6 +1230,8 @@ SUBROUTINE control_iosys()
   !
   ! ELECTRIC FIELDS AND BERRY PHASE
   !
+  IF ( lberry .AND. ( gdir < 1 .OR. gdir > 3 ) ) CALL errore( 'iosys', &
+       'invalid gdir for Berry phase (valid values: 1, 2, 3)', 1 )
   IF ( lberry .OR. lelfield .OR. lorbm ) THEN
      IF ( lgauss .OR. ltetra ) CALL errore( 'iosys', &
           'Berry Phase/electric fields only for insulators!', 1 )

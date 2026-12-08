@@ -28,7 +28,7 @@ subroutine zstar_eu_us
   USE paw_variables,    ONLY : okpaw
   USE wavefunctions,    ONLY : evc
   USE uspp_param,       ONLY : upf, nhm, nh
-  USE noncollin_module, ONLY : noncolin, npol, nspin_mag
+  USE noncollin_module, ONLY : noncolin, domag, npol, nspin_mag
   USE efield_mod,       ONLY : zstareu0
   USE phus,             ONLY : becsumort
   USE modes,            ONLY : u, npert, nirr
@@ -92,7 +92,7 @@ subroutine zstar_eu_us
   do ik = 1, nksq
      ikk = ikks(ik)
      npw = ngk(ikk)
-     if (nksq.gt.1) then 
+     if (nksq.gt.1.or.(noncolin.and.domag)) then
         call get_buffer (evc, lrwfc, iuwfc, ikk)
         !$acc update device(evc)
      endif
@@ -193,7 +193,7 @@ subroutine zstar_eu_us
      ikk = ikks(ik)
      npw = ngk(ikk)
      weight = wk (ikk)
-     if (nksq.gt.1) call get_buffer (evc, lrwfc, iuwfc, ikk)
+     if (nksq.gt.1.or.(noncolin.and.domag)) call get_buffer (evc, lrwfc, iuwfc, ikk)
      call init_us_2 (npw, igk_k(1,ikk), xk (1, ikk), vkb)
      call dvkb3(ik, dvkb)
      imode0 = 0

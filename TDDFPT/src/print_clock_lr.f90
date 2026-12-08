@@ -72,6 +72,8 @@ SUBROUTINE print_clock_lr()
    WRITE( stdout, * ) 
    CALL print_clock( 'lr_exx_int')
    CALL print_clock( 'lr_exx_noint')
+   CALL print_clock( 'k1d_term_gamma')
+   CALL print_clock( 'k2d_term_gamma')
    !
    WRITE( stdout, * )
    WRITE( stdout, '(5X,"US routines")' )
