@@ -12,6 +12,8 @@ HP      Mn2N2   AFM         metal       U+V         6.0/0.9     NC/US   P
 
 PW      CdO                             -           -           US/PAW  S
 
+HP      Si      non-magn    insulator   cRPA(Wannier)   -       NC      S+P
+
 =================================================================================
 FM:     Ferromagnetic
 AFM:    Antiferromagnetic
