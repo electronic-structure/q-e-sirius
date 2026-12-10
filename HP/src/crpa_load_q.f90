@@ -14,6 +14,7 @@ SUBROUTINE crpa_load_q()
   USE io_global,        ONLY : stdout
   USE qpoint,           ONLY : qpoint_setup_k_plus_q_indices
   USE ldaU_hp,          ONLY : code
+  USE mod_lr_addons,    ONLY : generate_qpw
   !
   IMPLICIT NONE
   !
@@ -45,6 +46,10 @@ SUBROUTINE crpa_load_q()
   WRITE( stdout, '(/5x,"Total time spent up to now is:")')
   !
   CALL print_clock (code)
+  !
+  ! q-dependent augmentation charges used by SIRIUS
+  !
+  CALL generate_qpw()
   !
   RETURN
   !
