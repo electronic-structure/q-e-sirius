@@ -56,13 +56,14 @@ echo using F90... $f90
 
 case "$arch:$f90_flavor" in
 *:ifort* | *:ifx* )
-        try_fflags="-O2 -assume byterecl -g -traceback"
-        if test "$use_debug" -eq 1; then
-            try_fflags="$try_fflags -fpe0 -CB"
-        fi
+        try_fflags="-O2 -assume byterecl -traceback"
   	    try_fflags_nomain="-nofor_main"
         try_f90flags="\$(FFLAGS) -nomodule"
-        try_fflags_noopt="-O0 -assume byterecl -g -traceback"
+        try_fflags_noopt="-O0 -assume byterecl -traceback"
+        if test "$use_debug" -eq 1; then
+            try_fflags="$try_fflags -g -fpe0 -CB"
+            try_fflags_noopt="$try_fflags_noopt -g"
+        fi
         try_ldflags=""
         try_ldflags_static="-static"
         if test "$f90_major_version" -ge "15"; then
