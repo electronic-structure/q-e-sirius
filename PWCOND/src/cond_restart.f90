@@ -186,7 +186,7 @@ MODULE cond_restart
       ELSE
          !
          READ(iunout,*)
-         READ(iunout,*) tcurr
+         READ(iunout,*) ie, ik, tcurr
          !
       END IF
       !
