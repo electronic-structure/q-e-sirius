@@ -151,6 +151,9 @@ SUBROUTINE lr_apply_s_eels()
       ! becp%k = <vkb|vect>
       !
       CALL calbec(npwq, vkb, vect(:,:,ik), becp, nbnd_occ(ikk))
+      ! calbec fills becp on the host, s_psi reads its device copy
+      !$acc update device(becp%k) if_present
+      !$acc update device(becp%nc) if_present
       !
       ! Apply the S operator
       !
