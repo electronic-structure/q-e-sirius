@@ -21,6 +21,8 @@ SUBROUTINE crpa_run()
   USE qpoint,            ONLY : nqs
   USE w90_wan_Rr_buffer, ONLY : w90_wan_Rr_close_buffer
   USE crpa_pert,         ONLY : pert_basis
+  USE mod_sirius
+  USE mod_lr_addons,     ONLY : sirius_lr_create_kq_handlers, sirius_lr_free_kq_handlers
   !
   IMPLICIT NONE
   !
@@ -55,12 +57,26 @@ SUBROUTINE crpa_run()
      !
      ! If necessary the bands are recalculated
      !
+#if defined(__SIRIUS)
+     IF (.NOT. setup_pw) THEN
+        CALL clear_sirius()
+        CALL setup_sirius()
+     ENDIF
+#endif
      IF (setup_pw) CALL crpa_run_nscf(.TRUE.)
+     !
+#if defined(__SIRIUS)
+     CALL sirius_create_hamiltonian(gs_handler, h0_handler)
+#endif
      !
      ! Initialize the quantities which do not depend on
      ! the linear response of the system
      !
      CALL crpa_load_q()
+     !
+#if defined(__SIRIUS)
+     CALL sirius_lr_create_kq_handlers()
+#endif
      !
      CALL crpa_prepare_perturbations_q(iq)
      !
@@ -74,6 +90,9 @@ SUBROUTINE crpa_run()
      !
      ! Cleanup of the variables for the next q point
      !
+#if defined(__SIRIUS)
+     CALL sirius_lr_free_kq_handlers()
+#endif
      CALL crpa_clean_q(.TRUE.)
      !
   ENDDO

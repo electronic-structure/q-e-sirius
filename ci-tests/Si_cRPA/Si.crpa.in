@@ -1,0 +1,17 @@
+&INPUTHP
+  method = 'cRPA'
+  prefix = 'Si'
+  outdir = './'
+  nq1 = 2
+  nq2 = 2
+  nq3 = 2
+  niter_max = 150
+/
+&CRPA
+  pert_basis = 'wannier'
+  wannier_seedname = 'Si'
+  lrpa = .true.
+  tr2 = 1.D-18
+  cdfpt = .false.
+  w_freq_eV = (5.0d0, 0.2d0)   
+/
