@@ -298,7 +298,8 @@ INTEGER, INTENT(OUT) :: order(ldim)
 !
 ! local variables
 INTEGER :: m1, m2, m3
-REAL(DP) :: tmp, d
+REAL(DP) :: tmp
+COMPLEX(DP) :: d
 !
 order = 0
 !
@@ -310,10 +311,10 @@ ELSE
    DO m1 = 1, ldim
       tmp = 0.0
       DO m2 = 1, ldim
-         d = 0.0
+         d = (0.0_DP, 0.0_DP)
          DO m3 = 1, ldim
             ! compute the dot product
-            d = d + REAL(eigvec1(m3, m1)) * REAL(eigvec2(m3, m2))
+            d = d + CONJG(eigvec2(m3, m2)) * eigvec1(m3, m1)
          ENDDO
          !
          IF (ABS(d) > tmp .AND. ALL(order .NE. m2)) THEN

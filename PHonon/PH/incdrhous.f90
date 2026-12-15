@@ -115,10 +115,12 @@ subroutine incdrhous( drhos, weight, ik, dbecsum, evcr, wgg, becq, &
 #endif
   dpsi (:,:) = (0.d0, 0.d0)
   wgt = 2.d0 * weight / omega
+  ! dpsi(G,i) = sum_j evq(G,j)*ps1(i,j); transpose, not adjoint.
+  if (npwq > 0 .and. nbnd_occ(ikk) > 0 .and. nbnd > 0) then
+     call zgemm('N','T',npwq,nbnd_occ(ikk),nbnd,(1.d0,0.d0), &
+                evq,size(evq,1),ps1,size(ps1,1),(0.d0,0.d0),dpsi,size(dpsi,1))
+  endif
   do ibnd = 1, nbnd_occ (ikk)
-     do jbnd = 1, nbnd
-        call zaxpy (npwq, ps1(ibnd,jbnd), evq(1,jbnd), 1, dpsi(1,ibnd), 1)
-     enddo
      dpsir(:) = (0.d0, 0.d0)
      do ig = 1, npwq
         dpsir(dffts%nl(igk_k(ig,ikq))) = dpsi (ig, ibnd)

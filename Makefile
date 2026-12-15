@@ -34,7 +34,7 @@ default :
 	@echo '               (compiles w90 as well)'
 	@echo '  kcw          KCW code: implementation of Koopmans functionals in primitive cell'
 	@echo '  pioud        Path Integral Molecular Dynamics with PIOUD algorithm'
-	@echo '  all          same as "make pwall cp ld1 xspectra pwcond"'
+	@echo '  all          same as "make pwall cp ld1 pwcond xspectra gwl kcw pioud"'
 	@echo ' '
 	@echo 'target may also identify one or multiple THIRD-PARTIES PACKAGES:'
 	@echo '  gipaw        NMR and EPR spectra'

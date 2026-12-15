@@ -1,5 +1,5 @@
 !
-! Copyright (C) 2001-2019 Quantum ESPRESSO group
+! Copyright (C) 2001-2026 Quantum ESPRESSO Foundation
 ! This file is distributed under the terms of the
 ! GNU General Public License. See the file `License'
 ! in the root directory of the present distribution,
@@ -27,7 +27,7 @@ SUBROUTINE lr_sm1_psi (ik, lda, n, m, psi, spsi)
   ! Simplified and generalized to the relativistic case by Andrea Dal Corso (2018)
   !
   USE kinds,            ONLY : DP
-  USE control_flags,    ONLY : gamma_only
+  USE control_flags,    ONLY : gamma_only, offload_type
   USE klist,            ONLY : xk, igk_k, ngk
   USE qpoint,           ONLY : ikks, ikqs, nksq
   USE uspp,             ONLY : okvan, vkb, nkb, qq_nt
@@ -180,7 +180,8 @@ CONTAINS
     ! at point k+q, and put the result in becp%k.
     ! becp%k(ikb,jbnd) = \sum_G vkb^*(ikb,G) psi(G,jbnd) = <beta|psi>
     !
-    CALL calbec(n, vkb, psi, becp, m)
+    CALL calbec(offload_type, n, vkb, psi, becp, m)
+    !$acc update host(becp%k)
     !
     ! Use ps as a work space.
     !

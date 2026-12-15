@@ -1645,8 +1645,8 @@ FUNCTION ns_ddot_um_nc( rho1, rho2 )
        lambda2(:) = 0.D0
        !
        ! diagonalize old- and new occupation matrix
-       CALL diag_ns_nc( ldim, rho1%ns(1:ldim,1:ldim,:,na), lambda1(1:2*ldim), vet1(1:2*ldim,1:2*ldim) )
-       CALL diag_ns_nc( ldim, rho2%ns(1:ldim,1:ldim,:,na), lambda2(1:2*ldim), vet2(1:2*ldim,1:2*ldim) )
+       CALL diag_ns_nc( ldim, rho1%ns_nc(1:ldim,1:ldim,:,na), lambda1(1:2*ldim), vet1(1:2*ldim,1:2*ldim) )
+       CALL diag_ns_nc( ldim, rho2%ns_nc(1:ldim,1:ldim,:,na), lambda2(1:2*ldim), vet2(1:2*ldim,1:2*ldim) )
        ! 
        ! order eigenvectors
        order1(:) = 0

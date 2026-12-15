@@ -963,7 +963,8 @@ SUBROUTINE electrons_scf ( printout, exxen )
         deband = delta_e()
         !
         ! ... mix_rho mixes several quantities: rho in g-space, tauk (for
-        ! ... meta-gga), ns and ns_nc (for lda+u) and becsum (for paw)
+        ! ... meta-gga), ns and ns_nc (for lda+u), becsum (for paw) and
+        ! ... constraint (for OSCDFT).
         ! ... The mixing is done on pool 0 only (image parallelization
         ! ... inside mix_rho => rho_ddot => PAW_ddot is no longer there)
         !
@@ -990,6 +991,15 @@ SUBROUTINE electrons_scf ( printout, exxen )
         CALL mp_bcast( dr2, root_pool, inter_pool_comm )
         CALL mp_bcast( conv_elec, root_pool, inter_pool_comm )
         !
+#if defined (__OSCDFT)
+        ! ... For OSCDFT type 2, broadcast the constraint
+        ! ... matrix and convergence flag that were updated in mix_rho
+        IF (use_oscdft .AND. (oscdft_ctx%inp%oscdft_type==2)) THEN
+           IF (ALLOCATED(oscdft_ctx%constraint)) &
+              CALL mp_bcast( oscdft_ctx%constraint, root_pool, inter_pool_comm )
+           CALL mp_bcast( oscdft_ctx%conv, root_pool, inter_pool_comm )
+        ENDIF
+#endif
         !
         IF (.NOT. scf_must_converge .AND. idum == niter) conv_elec = .TRUE.
         !

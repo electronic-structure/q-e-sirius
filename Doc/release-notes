@@ -19,6 +19,11 @@ New in 8.0 version
 
 Fixed in 7.6.1 version(s)
   (all changes in 7.6.1 are backports from the development version 8.0)
+  * turbo_eels.x restart was occasionally giving funny results due to 
+    recalculation of nscf wavefunctions. Now they are read from file 
+    if present (see #843 and !3047, various contributors).
+  * Berry-phase k-point reduction did not correctly account for crystal
+    symmetry (see !3925, courtesy Minkyu Park).
   * Species label longer than 3 characters crashed all codes reading pw.x 
     data, see issue #904. Courtesy anonymous contributor "bbimat"
   * Constraint on torsional angle in pw.x was incorrect, see issue #906

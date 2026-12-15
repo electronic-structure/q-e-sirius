@@ -29,6 +29,7 @@ SUBROUTINE lr_calc_dens_eels (drhoscf, dpsi)
   USE wvfct,                 ONLY : nbnd, npwx
   USE gvecw,                 ONLY : gcutw
   USE qpoint,                ONLY : nksq, ikks, ikqs
+  USE gvecs,                 ONLY : doublegrid
   USE wavefunctions,         ONLY : evc
   USE uspp_param,            ONLY : nhm 
   USE uspp,                  ONLY : okvan, vkb
@@ -103,7 +104,10 @@ SUBROUTINE lr_calc_dens_eels (drhoscf, dpsi)
   ! to a thicker mesh (if doublegrid=.true.)
   ! drhoscfh -> drhoscf
   !
+  ! with doublegrid fft_interpolate takes its CPU-only branch (host FFTs)
+  !$acc update host(drhoscfh) if(doublegrid)
   CALL fft_interpolate(dffts, drhoscfh, dfftp, drhoscf)
+  !$acc update device(drhoscf(1:nnr_siz)) if(doublegrid)
   !
   IF (okvan) THEN
      !
@@ -117,7 +121,10 @@ SUBROUTINE lr_calc_dens_eels (drhoscf, dpsi)
      ! Calculate the total charge density response
      ! (sum up the normal and ultrasoft terms)
      !
+     ! lr_addusddens adds the augmentation term into the host copy of drhoscf
+     !$acc update host(drhoscf(1:nnr_siz))
      CALL lr_addusddens (1, dbecsum, drhoscf)
+     !$acc update device(drhoscf(1:nnr_siz))
      !
   ENDIF
   !

@@ -80,6 +80,8 @@ SUBROUTINE lr_calc_dens_eels_nc (drhoscf, dpsi)
      ! Read the unperturbed wavefuctions evc(k)
      !
      IF (nksq > 1) CALL get_buffer (evc, lrwfc, iuwfc, ikk)
+     ! get_buffer fills the host copy of evc, incdrhoscf_nc reads it on the device
+     !$acc update device(evc)
      !
      ! The weight of the k point
      !

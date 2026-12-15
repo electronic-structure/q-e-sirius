@@ -422,6 +422,8 @@ subroutine diropn (unit, extension, recl, exst, tmp_dir_)
   character(len=320) :: tempfile
   ! complete file name
   real(dp):: dummy
+  integer(kind=i8b) :: maxrecl=2000000000_8
+  ! maximum record length, currently 2Gb
   integer(kind=i8b) :: unf_recl
   ! double precision to prevent integer overflow
   integer :: ios, direct_io_factor
@@ -455,6 +457,7 @@ subroutine diropn (unit, extension, recl, exst, tmp_dir_)
   INQUIRE (IOLENGTH=direct_io_factor) dummy
   unf_recl = direct_io_factor * int(recl, kind=kind(unf_recl))
   if (unf_recl <= 0) call errore ('diropn', 'wrong record length', 3)
+  if (unf_recl > maxrecl) call errore ('diropn','record exceeds 2Gb',4)
   !
   open (unit, file=trim(adjustl(tempfile)), iostat=ios, form='unformatted', &
        status = 'unknown', access = 'direct', recl = unf_recl)
