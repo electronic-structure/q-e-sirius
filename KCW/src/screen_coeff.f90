@@ -416,6 +416,8 @@ SUBROUTINE screen_coeff ()
       DEALLOCATE(lr_kpoints)
       DEALLOCATE(lr_hamiltonians)
     ENDIF
+    ! H0 owns the local FFT plans. With -use_qe_scf, clean_pw keeps the SIRIUS context.
+    CALL sirius_free_handler(h0_handler)
 #endif
     IF (.NOT. irr_bz) CALL clean_pw_kcw( )
     !$acc exit data delete(rhor, rhog , delta_vg, vh_rhog, delta_vg_ )
