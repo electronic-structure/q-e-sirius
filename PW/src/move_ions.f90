@@ -239,6 +239,11 @@ SUBROUTINE move_ions( idone, ions_status, optimizer_failed )
            !
         ELSE
            !
+           ! ... the relaxation continues after the check with nonzero
+           ! ... magnetization (ions_status = 2): go back to the normal state
+           !
+           IF ( ions_status == 2 ) ions_status = 3
+           !
            ! ... if a new bfgs step is done, new threshold is computed
            !
            IF ( step_accepted ) THEN
