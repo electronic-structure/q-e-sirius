@@ -92,13 +92,17 @@ subroutine polariz ( iw, iu )
      repsilon (ipol, ipol) = repsilon (ipol, ipol) + 1.d0
   enddo
   !
-  ! compute the polarization
+  ! compute the polarization: the Clausius-Mossotti formula holds only for the
+  ! diagonal elements (see also summarize_epsilon)
   !
   do ipol = 1, 3
      do jpol = 1, 3
-        if ( repsilon (ipol, jpol) .gt. 1.d-4 ) &
-        repsilon (ipol, jpol) = (3.d0*omega/fpi) * ( repsilon (ipol, jpol) - 1.d0 ) / &
-                                                  ( repsilon (ipol, jpol) + 2.d0 )
+        if ( ipol == jpol ) then
+           repsilon (ipol, jpol) = (3.d0*omega/fpi) * ( repsilon (ipol, jpol) - 1.d0 ) / &
+                                                     ( repsilon (ipol, jpol) + 2.d0 )
+        else
+           repsilon (ipol, jpol) = repsilon (ipol, jpol) * omega/fpi
+        endif
      enddo
   enddo
   !
