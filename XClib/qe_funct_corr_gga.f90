@@ -475,7 +475,7 @@ SUBROUTINE pbec_spin( rho, zeta, grho, iflag, sc, v1c_up, v1c_dw, v2c )
   !
   REAL(DP) :: rs, ec, vc_up, vc_dn
   !
-  REAL(DP), PARAMETER :: ga=0.031091_DP
+  REAL(DP), PARAMETER :: ga = 0.0310906908696548950_DP
   REAL(DP) :: be(2)
   DATA be / 0.06672455060314922_DP, 0.046_DP /
   REAL(DP), PARAMETER :: third=1.D0/3.D0, pi34=0.6203504908994_DP
