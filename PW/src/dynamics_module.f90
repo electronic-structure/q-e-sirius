@@ -60,6 +60,8 @@ MODULE dynamics_module
    !! Number of the accepted proposal in Smart_MC
    LOGICAL :: vel_defined
    !! if true, vel is used rather than tau_old to do the next step
+   LOGICAL :: vel_half_step = .FALSE.
+   !! if true, vel holds v(t-dt/2) when the thermostat is applied
    LOGICAL :: control_temp
    !! if true a thermostat is used to control the temperature
    LOGICAL :: refold_pos
@@ -268,7 +270,11 @@ CONTAINS
                     &I5,/,T28,"time",T37," = ",F8.4," pico-seconds",/)' ) &
           istep, simulation_time
       !
+      ! ... on a restart step vel is (tau-tau_old)/dt, i.e. v(t-dt/2)
+      !
+      vel_half_step = .NOT. vel_defined
       IF ( control_temp ) CALL apply_thermostat(temp_new, temp_av)
+      vel_half_step = .FALSE.
       !
       ! ... Update forces if potential wall constraint was requested
       !
@@ -585,7 +591,9 @@ CONTAINS
           istep, simulation_time
       !
       ! thermostat applied to v(t-dt/2) here    
+      vel_half_step = is_restart
       IF ( control_temp ) CALL apply_thermostat(temp_new, temp_av)
+      vel_half_step = .FALSE.
       !
       ! ... Update forces if potential wall constraint was requested
       !
@@ -1019,6 +1027,7 @@ CONTAINS
       USE ions_base,         ONLY:  tau, if_pos, nat
       USE control_flags,     ONLY:  istep
       USE cell_base,         ONLY:  alat
+      USE force_mod,         ONLY:  force
       !
       IMPLICIT NONE
       REAL(DP), INTENT(IN)  :: temp_new
@@ -1128,6 +1137,15 @@ CONTAINS
                !
                vel(:,na) = DBLE( if_pos(:,na) ) * &
                            gauss_dist( 0.D0, sigma, 3 ) / alat
+               !
+               ! ... the drawn velocity is v(t). When vel holds v(t-dt/2),
+               ! ... the integrator adds a(t)*dt/2 before the position
+               ! ... update, so store v(t) - a(t)*dt/2: the step is then
+               ! ... tau + v(t)*dt + a(t)*dt**2/2, and the configurations
+               ! ... are canonical at the target temperature for any nraise
+               !
+               IF ( vel_half_step ) vel(:,na) = vel(:,na) - &
+                    DBLE( if_pos(:,na) ) * 0.5_DP * dt * force(:,na) / mass(na) / alat
                !
             ENDIF
             !
