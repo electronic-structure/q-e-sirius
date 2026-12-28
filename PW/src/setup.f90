@@ -71,8 +71,7 @@ SUBROUTINE setup()
   USE uspp_param,         ONLY : upf
   USE uspp,               ONLY : okvan
   USE ldaU,               ONLY : lda_plus_u, init_hubbard, lda_plus_u_kind, orbital_resolved
-  USE bp,                 ONLY : gdir, lberry, nppstr, lelfield, lorbm, nx_el,&
-                                 nppstr_3d,l3dstring, efield
+  USE bp,                 ONLY : gdir, lberry, nppstr, lelfield, lorbm
   USE fixed_occ,          ONLY : f_inp, tfixed_occ, one_atom_occupations
   USE mp_pools,           ONLY : kunit, npool
   USE mp_images,          ONLY : intra_image_comm
@@ -515,6 +514,9 @@ SUBROUTINE setup()
   !
   IF ( nosym ) THEN
      nrot_ = 1
+  ELSE IF (lelfield .OR. lorbm) THEN
+     nrot_ = 1
+     nosym = .TRUE.
   ELSE
      nrot_ = nrot
   END IF
@@ -548,14 +550,10 @@ SUBROUTINE setup()
         !
         CALL kpoint_grid_efield (at,bg, npk, &
              k1,k2,k3, nk1,nk2,nk3, nkstot, xk, wk, nspin)
-        nosym = .TRUE.
-        nrot_ = 1
         !
-     ELSE IF (lberry ) THEN
+     ELSE IF ( .NOT. lberry ) THEN
         !
-        ! ... Generate Berry strings after finding the crystal symmetries.
-        !
-     ELSE
+        ! ... Berry strings are generate after crystal symmetries are found
         !
         CALL kpoint_grid ( nrot_,time_reversal, skip_equivalence, s, t_rev, bg,&
                            npk, k1,k2,k3, nk1,nk2,nk3, nkstot, xk, wk )
@@ -569,26 +567,7 @@ SUBROUTINE setup()
      !
      IF( lelfield) THEN
         !
-        IF (ALLOCATED(nx_el)) DEALLOCATE(nx_el)
-        IF(noncolin) THEN
-           allocate(nx_el(nkstot,3))
-        ELSE
-           allocate(nx_el(nkstot*nspin,3))
-        END IF
-
-        IF ( gdir<1 .OR. gdir>3 ) CALL errore('setup','invalid gdir value'&
-                                  &' (valid values: 1=x, 2=y, 3=z)',10) 
-        DO ik=1,nkstot
-           nx_el(ik,gdir)=ik
-        END DO
-        ! sanity check (when nkstot==1 we /could/ just set nppstr=1):
-        IF(nppstr==0) CALL errore('setup', 'When lefield is true and kpoint are '&
-                                 &'specified manually you MUST set nppstr',1)
-        if(nspin==2) nx_el(nkstot+1:2*nkstot,:) = nx_el(1:nkstot,:) + nkstot
-        nppstr_3d(gdir)=nppstr
-        l3dstring=.false.
-        nosym = .TRUE.
-        nrot_ = 1
+        CALL kpoint_list_efield (nkstot, noncolin, nspin, nppstr, gdir)
         !
      END IF
   END IF
@@ -624,27 +603,31 @@ SUBROUTINE setup()
        'using ibrav=0 with symmetry is DISCOURAGED, use correct ibrav instead')
   !
   IF ( berry_grid ) THEN
+     !
+     ! ... Berry strings use the correct crystal symmetries
+     !
      CALL kp_strings( nppstr, gdir, nsym, time_reversal, s, t_rev, ft, bg, npk, &
                       k1, k2, k3, nk1, nk2, nk3, nkstot, xk, wk )
-  END IF
-  !
-  CALL add_additional_kpoints(nkstot, npk, xk, wk)
-  !
-  ! ... Input k-points are assumed to be  given in the IBZ of the Bravais
-  ! ... lattice, with the full point symmetry of the lattice.
-  ! ... If some symmetries of the lattice are missing in the crystal,
-  ! ... "irreducible_BZ" computes the missing k-points.
-  !
-  ! ... Berry strings already use crystal symmetries: preserve their order
-  ! ... and weights instead of unfolding individual points.
-  !
-  IF ( .NOT. lbands .AND. .NOT. berry_grid ) THEN
+     !
+  ELSE IF (.NOT. lbands ) THEN
+     !
+     ! ... Input k-points are assumed to be  given in the IBZ of the Bravais
+     ! ... lattice, with the full point symmetry of the lattice.
+     ! ... If some symmetries of the lattice are missing in the crystal,
+     ! ... "irreducible_BZ" computes the missing k-points.
+     !
      CALL irreducible_BZ (nrot_, s, nsym, time_reversal, &
                           magnetic_sym, at, bg, npk, nkstot, xk, wk, t_rev )
   ELSE
+     !
+     ! ... k-points for band structure calculations: just normalize weights
+     !
      one = SUM (wk(1:nkstot))
      IF ( one > 0.0_dp ) wk(1:nkstot) = wk(1:nkstot) / one
+     !
   END IF
+  !
+  CALL add_additional_kpoints(nkstot, npk, xk, wk)
   !
   ! ... if dynamics is done the system should have no symmetries
   ! ... (inversion symmetry alone is allowed)
@@ -754,8 +737,6 @@ SUBROUTINE setup()
           & // ' not allowed for hybrid functionals',1)
      IF ( tstress .and. npool > 1 )  CALL errore('setup', &
          'stress for hybrid functionals not available with pools', 1)
-     !!!IF ( tstress )  CALL errore('setup', &
-     !!!    'stress for hybrid functionals not available', 1)
      !
      CALL setup_exx  ()
      !

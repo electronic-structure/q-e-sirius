@@ -267,7 +267,7 @@ SUBROUTINE kpoint_grid_efield( at, bg, npk, k1,k2,k3, nk1,nk2,nk3, &
      ALLOCATE(nx_el(nppstr_max*nspin,3))
   END IF
 
- !establih correspondence
+ !establish correspondence
 
    DO i=1,nk1
      DO j=1,nk2
@@ -316,3 +316,42 @@ SUBROUTINE kpoint_grid_efield( at, bg, npk, k1,k2,k3, nk1,nk2,nk3, &
   RETURN
 
  END SUBROUTINE kpoint_grid_efield
+!
+!-----------------------------------------------------------------------
+SUBROUTINE kpoint_list_efield( nks, noncolin, nspin, nppstr, gdir )
+  !-----------------------------------------------------------------------
+  !! Setup manual grid of k-points for Berry's phase electric field.
+  !
+  USE bp,                ONLY : nppstr_3d, nx_el, l3dstring
+  !
+  IMPLICIT NONE
+  INTEGER, INTENT(IN) :: nks
+  LOGICAL, INTENT(IN) :: noncolin
+  INTEGER, INTENT(IN) :: nspin
+  INTEGER, INTENT(IN) :: nppstr
+  INTEGER, INTENT(IN) :: gdir
+  !
+  INTEGER :: ik
+  !
+  IF (ALLOCATED(nx_el)) DEALLOCATE(nx_el)
+  IF (noncolin) THEN
+     ALLOCATE(nx_el(nks,3))
+  ELSE
+     ALLOCATE(nx_el(nks*nspin,3))
+  END IF
+
+  IF ( gdir<1 .OR. gdir>3 ) CALL errore('setup','invalid gdir value'&
+                                  &' (valid values: 1=x, 2=y, 3=z)',10) 
+  DO ik=1,nks
+     nx_el(ik,gdir)=ik
+  END DO
+  ! sanity check (when nkstot==1 we /could/ just set nppstr=1):
+  IF (nppstr==0) CALL errore('kpoint_list_efield', 'When lefield=true and kpoint are '&
+                                 &'specified manually you MUST set nppstr',1)
+  IF (nspin==2) nx_el(nks+1:2*nks,:) = nx_el(1:nks,:) + nks
+  nppstr_3d(gdir)=nppstr
+  l3dstring=.false.
+  !
+  RETURN
+  !
+END SUBROUTINE kpoint_list_efield

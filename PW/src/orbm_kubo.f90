@@ -39,7 +39,7 @@ SUBROUTINE orbm_kubo()
   USE cell_base,            ONLY : tpiba, gpar=>bg, at, alat, omega
   USE mp,                   ONLY : mp_sum, mp_barrier
   USE constants,            ONLY : pi, tpi, rytoev
-  USE bp,                   ONLY : lelfield, mapgp_global, mapgm_global, nx_el
+  USE bp,                   ONLY : lelfield, mapgp_global, mapgm_global
   USE becmod,               ONLY : becp, calbec, &
                                    allocate_bec_type, deallocate_bec_type
   USE uspp,                 ONLY : nkb, vkb
