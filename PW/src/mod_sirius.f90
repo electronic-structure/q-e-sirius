@@ -82,6 +82,12 @@ MODULE mod_sirius
   TYPE(sirius_H0_handler) :: h0_handler
   !! SIRIUS handler for k-independent Hamiltonian
   !
+  TYPE(sirius_md_extrapolation_handler) :: md_handler
+  !! SIRIUS handler for the extrapolation between MD steps
+  !
+  LOGICAL :: sirius_subspace_ready = .FALSE.
+  !! .TRUE. if wave-functions and density for the next SCF run were extrapolated
+  !
  CONTAINS
   !
   !--------------------------------------------------------------------
@@ -1579,6 +1585,8 @@ MODULE mod_sirius
     !
     ! create ground-state class
     CALL sirius_create_ground_state(ks_handler, gs_handler)
+    CALL sirius_create_md_extrapolation(md_handler)
+    sirius_subspace_ready = .FALSE.
     CALL put_density_to_sirius(gs_handler)
     IF (okpaw) THEN
       CALL put_density_matrix_to_sirius(gs_handler)
@@ -1648,6 +1656,7 @@ MODULE mod_sirius
     IMPLICIT NONE
     !
     INTEGER iat
+    CALL sirius_free_handler(md_handler)
     CALL sirius_free_handler(h0_handler)
     CALL sirius_free_handler(gs_handler)
     CALL sirius_free_handler(ks_handler)

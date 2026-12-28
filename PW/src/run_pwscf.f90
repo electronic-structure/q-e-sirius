@@ -50,7 +50,7 @@ SUBROUTINE run_pwscf( exit_status )
   USE force_mod,            ONLY : sigma, force
   USE check_stop,           ONLY : check_stop_init, check_stop_now
   USE mp_images,            ONLY : intra_image_comm
-  USE extrapolation,        ONLY : update_file, update_pot
+  USE extrapolation,        ONLY : update_file, update_pot, wfc_order
   USE scf,                  ONLY : rho
   USE lsda_mod,             ONLY : nspin
   USE fft_base,             ONLY : dfftp
@@ -261,6 +261,12 @@ SUBROUTINE run_pwscf( exit_status )
         ! ... save data needed for potential and wavefunction extrapolation
         !
         CALL update_file()
+#if defined(__SIRIUS)
+        ! S-operator depends on the atomic positions: store before the ions are moved
+        IF ( (use_sirius_scf.OR.use_sirius_nlcg) .AND. lmd .AND. wfc_order > 0 ) THEN
+          CALL sirius_md_store(md_handler, gs_handler)
+        ENDIF
+#endif
         !
         ! ... ionic step (for molecular dynamics or optimization)
         !
@@ -347,7 +353,11 @@ SUBROUTINE run_pwscf( exit_status )
                    CALL potinit
                    CALL newd
                  END IF
-                 CALL sirius_initialize_subspace(gs_handler, ks_handler)
+                 IF ( lmd .AND. wfc_order > 0 .AND. .NOT. use_veff_callback ) THEN
+                   ! only linear extrapolation is implemented, also for wfc_extrapolation='second_order'
+                   CALL sirius_md_extrapolate(md_handler, gs_handler, sirius_subspace_ready)
+                 ENDIF
+                 IF ( .NOT. sirius_subspace_ready ) CALL sirius_initialize_subspace(gs_handler, ks_handler)
                  CALL sirius_stop_timer("qe|update")
               ELSE
 #endif
