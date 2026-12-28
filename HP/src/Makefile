@@ -101,7 +101,7 @@ all : hplibs hp.x
 
 hplibs : libhp.a
 
-hp.x : hp_main.o libhp.a $(PWOBJS) $(LRMODS) $(W90MODS)
+hp.x : hp_main.o libhp.a $(PWOBJS) $(LRMODS) $(W90MODS) $(QEMODS)
 	$(LD) $(LDFLAGS) -o $@ hp_main.o libhp.a \
 		$(LRMODS) $(W90MODS) $(PWOBJS) $(QEMODS) $(QELIBS)
 	- ( cd ../../bin ; ln -fs ../HP/src/hp.x . )
