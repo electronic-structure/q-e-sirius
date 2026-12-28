@@ -388,11 +388,8 @@ CONTAINS
      !    Here we find the true symmetries of the crystal
      !
      symm: DO i = 1, 3 !emine: if it is not resolved in 3 steps it is sth else?
-       IF ( PRESENT(no_z_inv) ) THEN
-          CALL sgam_at( nat, tau, ityp, sym, no_z_inv )
-       ELSE
-          CALL sgam_at( nat, tau, ityp, sym )
-       ENDIF
+       !
+       CALL sgam_at( nat, tau, ityp, sym, no_z_inv )
        !
        ! ... Here we check for magnetic symmetries
        IF ( magnetic_sym ) THEN

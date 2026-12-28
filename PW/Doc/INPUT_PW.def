@@ -4709,9 +4709,9 @@ input_description -distribution {Quantum ESPRESSO} -package PWscf -program pw.x 
     card ADDITIONAL_K_POINTS {
         message {
             Optional card. Adds a list of k-points with zero weight, after those used for
-            the scf calculation. When doing an EXX calculation and @ref nq1x, @ref nq2x or @ref nq3x are
-            different from one, also include the required @b k+q points. The main use of this
-            card is to do band plots with EXX.
+            the scf calculation. Symmetry-inequivalent points are NOT generated for these points.
+            Useful to do band plots with EXX. In EXX calculations the required @b k+q points 
+            are also computed if @ref nq1x, @ref nq2x or @ref nq3x are > 1.
         }
         flag additional_kpoints_type -use optional {
             enum { tpiba | crystal | tpiba_b | crystal_b | tpiba_c | crystal_c }
