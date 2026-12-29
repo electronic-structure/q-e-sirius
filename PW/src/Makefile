@@ -262,6 +262,7 @@ wannier_check.o \
 wannier_clean.o \
 wannier_occ.o \
 mod_sirius.o \
+sirius_check_input.o \
 oscdft_input.o \
 oscdft_context.o \
 oscdft_base.o \

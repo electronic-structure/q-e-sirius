@@ -57,6 +57,7 @@ SUBROUTINE run_driver ( srvaddress, exit_status )
   USE io_files,         ONLY : iunupdate, nd_nmbr, prefix, restart_dir, &
                                wfc_dir, delete_if_present, seqopn
   USE beef,             ONLY : beef_energies, beefxc, energies
+  USE sirius_check_input, ONLY : check_sirius_driver
   !
   IMPLICIT NONE
   INTEGER, INTENT(OUT) :: exit_status
@@ -104,6 +105,7 @@ SUBROUTINE run_driver ( srvaddress, exit_status )
   !
   ! ... convert to internal variables
   !
+  CALL check_sirius_driver( 'The i-PI driver' )
   CALL iosys()
   !
   IF ( gamma_only ) WRITE( UNIT = stdout, &
