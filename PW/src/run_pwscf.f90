@@ -354,8 +354,7 @@ SUBROUTINE run_pwscf( exit_status )
                    CALL newd
                  END IF
                  IF ( sirius_md_extrapolation_on() .AND. .NOT. use_veff_callback ) THEN
-                   ! only linear extrapolation is implemented, also for 'second_order'; sirius_subspace_ready is
-                   ! .FALSE. if only the density was extrapolated
+                   ! only linear extrapolation is implemented, also for 'second_order'
                    CALL sirius_md_extrapolate(md_handler, gs_handler, sirius_subspace_ready)
                  ENDIF
                  IF ( .NOT. sirius_subspace_ready ) CALL sirius_initialize_subspace(gs_handler, ks_handler)
