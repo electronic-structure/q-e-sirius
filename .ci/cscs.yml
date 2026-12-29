@@ -24,7 +24,7 @@ build q-e-sirius cuda:
     paths:
       - installdir.tar
   variables:
-    SPEC: q-e-sirius@develop-ristretto +libxc +openmp
+    SPEC: q-e-sirius@develop-ristretto +cuda cuda_arch=90 hdf5=parallel +libxc +openmp %c,cxx,fortran=nvhpc
     CUDA_ARCH: 90
     GIT_SUBMODULE_STRATEGY: recursive
   script:
