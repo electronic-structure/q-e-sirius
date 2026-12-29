@@ -1,11 +1,27 @@
-gcc-env:
-  compiler: [gcc]
+# Only the dependencies: q-e-sirius and SIRIUS are built from source in build-cuda.sh
+nvhpc-env:
+  compiler: [gcc, nvhpc]
   network:
-      mpi: cray-mpich@8.1.32 +cuda
+      mpi: cray-mpich@9.2.1 +cuda %c,cxx,fortran=nvhpc
   unify: when_possible
   specs:
-  - q-e-sirius@develop-ristretto +libxc +openmp
+  - spfft +cuda +openmp %c,cxx=nvhpc
+  - spla +cuda %c,cxx,fortran=nvhpc
+  - costa %cxx=nvhpc
+  - umpire +cuda cuda_arch=90 %c,cxx,fortran=nvhpc
+  - fftw +openmp %c,fortran=nvhpc
+  - hdf5 +fortran +hl %c,fortran=nvhpc
+  - libxc@7.0.0 ~cuda %c,fortran=nvhpc # 7.1.2 gives NaN in polarised PBE correlation
+  - spglib
+  - gsl
+  - nvpl-blas threads=openmp
+  - nvpl-lapack threads=openmp
+  - nvpl-scalapack
+  - cuda
+  - cmake
   - python
+  packages:
+  - git
   variants:
   - +mpi
   - +cuda

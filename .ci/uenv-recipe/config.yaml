@@ -1,10 +1,10 @@
 name: q-e-sirius-uenv-base
-version: 2
+version: 3
 spack:
   commit: releases/v1.2
   repo: https://github.com/spack/spack.git
   packages:
     repo: https://github.com/spack/spack-packages.git
-    commit: 7a94a2e4fa702d5481da7a786ec2fe89408d43ad
+    commit: 3ebd010da9b44edbfd14adc1f08d2c1a129e3f6a # releases/v2026.10
 store: /user-environment
-description: q-e-sirius base uenv
+description: dependencies of q-e-sirius with nvhpc
