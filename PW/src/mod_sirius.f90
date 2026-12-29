@@ -86,9 +86,23 @@ MODULE mod_sirius
   !! SIRIUS handler for the extrapolation between MD steps
   !
   LOGICAL :: sirius_subspace_ready = .FALSE.
-  !! .TRUE. if wave-functions and density for the next SCF run were extrapolated
+  !! .TRUE. if wave-functions for the next SCF run were extrapolated
   !
  CONTAINS
+  !
+  !--------------------------------------------------------------------
+  LOGICAL FUNCTION sirius_md_extrapolation_on()
+    !------------------------------------------------------------------
+    !! .TRUE. if wave-functions or density are extrapolated by SIRIUS between the MD steps.
+    !
+    USE control_flags,        ONLY : lmd
+    USE extrapolation,        ONLY : pot_order, wfc_order
+    !
+    IMPLICIT NONE
+    !
+    sirius_md_extrapolation_on = lmd .AND. ( wfc_order > 0 .OR. pot_order > 1 )
+    !
+  END FUNCTION sirius_md_extrapolation_on
   !
   !--------------------------------------------------------------------
   SUBROUTINE put_potential_to_sirius()
@@ -1107,6 +1121,7 @@ MODULE mod_sirius
     USE esm,                  ONLY : do_comp_esm
     USE Coul_cut_2D,          ONLY : do_cutoff_2D
     USE constants,            ONLY : RYTOEV
+    USE extrapolation,        ONLY : pot_order, wfc_order
     USE kinds,                ONLY : DP
     USE scf,                  ONLY : rho
     USE paw_variables,        ONLY : okpaw
@@ -1585,7 +1600,7 @@ MODULE mod_sirius
     !
     ! create ground-state class
     CALL sirius_create_ground_state(ks_handler, gs_handler)
-    CALL sirius_create_md_extrapolation(md_handler)
+    CALL sirius_create_md_extrapolation(md_handler, wave_functions=(wfc_order > 0), density=(pot_order > 1))
     sirius_subspace_ready = .FALSE.
     CALL put_density_to_sirius(gs_handler)
     IF (okpaw) THEN
