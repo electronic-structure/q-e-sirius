@@ -702,6 +702,12 @@ SUBROUTINE electrons_scf ( printout, exxen )
     CALL get_occupation_matrices_from_sirius()
     IF ( lsda .OR. noncolin ) CALL compute_magnetization()
     CALL print_energies ( printout )
+    !
+    ! ... site charges and moments: print them, and save them for the XML file.
+    ! ... In full-potential runs the plane-wave density is not meaningful inside
+    ! ... of the muffin-tin spheres.
+    !
+    IF ( conv_elec .AND. report /= 0 .AND. sirius_pwpp ) CALL report_mag(SAVE_LOCALS=.TRUE.)
 
     IF (conv_elec) THEN
       WRITE( stdout, 9110 ) iter
