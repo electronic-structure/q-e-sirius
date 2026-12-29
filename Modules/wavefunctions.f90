@@ -53,8 +53,10 @@ SUBROUTINE allocate_wfc(npwx, npol, nbnd)
   ALLOCATE( evc(npwx*npol,nbnd) )
 !civn: PIN evc memory here
 #if defined(__CUDA)
-  IF(use_gpu) istat = cudaHostRegister(C_LOC(evc(1,1)), sizeof(evc), cudaHostRegisterMapped)
-  IF (istat /= cudaSuccess) CALL errore('allocate_wfc', 'cudaHostRegister failed', istat)
+  IF(use_gpu) THEN
+    istat = cudaHostRegister(C_LOC(evc(1,1)), sizeof(evc), cudaHostRegisterMapped)
+    IF (istat /= cudaSuccess) CALL errore('allocate_wfc', 'cudaHostRegister failed', istat)
+  END IF
   !$acc enter data create(evc)
 #endif
   !
@@ -73,8 +75,10 @@ SUBROUTINE deallocate_wfc()
 #if defined(__CUDA)
   IF( ALLOCATED( evc ) ) THEN
     !$acc exit data delete(evc)
-    IF(use_gpu) istat = cudaHostUnregister(C_LOC(evc(1,1)))
-    IF (istat /= cudaSuccess) CALL errore('deallocate_wfc', 'cudaHostUnregister failed', istat)
+    IF(use_gpu) THEN
+      istat = cudaHostUnregister(C_LOC(evc(1,1)))
+      IF (istat /= cudaSuccess) CALL errore('deallocate_wfc', 'cudaHostUnregister failed', istat)
+    END IF
   END IF
 #endif
   IF( ALLOCATED( evc ) ) DEALLOCATE( evc )
