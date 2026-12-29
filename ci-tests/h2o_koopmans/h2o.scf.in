@@ -13,7 +13,7 @@
   nat = 3
   nspin = 2
   ntyp = 2
-  nbnd = 8
+  nbnd = 4
   assume_isolated='mt'
   tot_magnetization = 0.0
 /
