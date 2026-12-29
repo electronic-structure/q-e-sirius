@@ -50,7 +50,7 @@ SUBROUTINE run_pwscf( exit_status )
   USE force_mod,            ONLY : sigma, force
   USE check_stop,           ONLY : check_stop_init, check_stop_now
   USE mp_images,            ONLY : intra_image_comm
-  USE extrapolation,        ONLY : update_file, update_pot
+  USE extrapolation,        ONLY : update_file, update_pot, pot_order
   USE scf,                  ONLY : rho
   USE lsda_mod,             ONLY : nspin
   USE fft_base,             ONLY : dfftp
@@ -386,6 +386,8 @@ SUBROUTINE run_pwscf( exit_status )
 #if defined(__SIRIUS)
      IF (use_sirius_scf.OR.use_sirius_nlcg) THEN
         ethr = 1.0D-2
+        ! a loose first diagonalization would spoil the extrapolated density
+        IF ( sirius_md_extrapolation_on() .AND. pot_order > 1 .AND. .NOT. use_veff_callback ) ethr = 1.0D-8
      ENDIF
 #endif
      !
