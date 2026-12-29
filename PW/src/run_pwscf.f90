@@ -53,6 +53,7 @@ SUBROUTINE run_pwscf( exit_status )
   USE extrapolation,        ONLY : update_file, update_pot
   USE scf,                  ONLY : rho
   USE lsda_mod,             ONLY : nspin
+  USE noncollin_module,     ONLY : report
   USE fft_base,             ONLY : dfftp
   USE qmmm,                 ONLY : qmmm_initialization, qmmm_shutdown, &
                                    qmmm_update_positions, qmmm_update_forces
@@ -341,6 +342,8 @@ SUBROUTINE run_pwscf( exit_status )
                  ! structure factors are needed to compute Ewald energy contribution
                  CALL struc_fact( nat, tau, nsp, ityp, ngm, g, bg, &
                                   dfftp%nr1, dfftp%nr2, dfftp%nr3, strf, eigts1, eigts2, eigts3 )
+                 ! hinit1 is not called here: move the integration spheres with the atoms
+                 IF ( report /= 0 ) CALL make_pointlists( )
                  IF (use_veff_callback) THEN
                    CALL setlocal()
                    CALL set_rhoc()
