@@ -35,5 +35,6 @@ cat ./spack-env/spack.yaml
 spack -e ./spack-env concretize
 spack -e ./spack-env install
 
-# create a symlink to spack build directory (keep in artifacts)
-tar -cf installdir.tar $SPACK_INSTALL_TREE
+# keep SIRIUS and the executables used in ci-tests as artifact
+# (with nvhpc +cuda all executables together are 2 GB, more than gitlab accepts)
+tar -cf installdir.tar $SPACK_INSTALL_TREE/sirius-* $SPACK_INSTALL_TREE/q-e-sirius-*/bin/{pw,hp,kcw,wannier90,pw2wannier90}.x
