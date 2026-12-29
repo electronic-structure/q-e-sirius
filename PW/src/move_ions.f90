@@ -430,9 +430,12 @@ SUBROUTINE move_ions( idone, ions_status, optimizer_failed )
         iunit = printout_base_open('.for')
         call printout_pos(iunit, force*alat, nat, tps=elapsed_time, nfi=istep)
         call printout_base_close(iunit)
-        iunit = printout_base_open('.vel')
-        call printout_pos(iunit, vel*alat, nat, tps=elapsed_time, nfi=istep)
-        call printout_base_close(iunit)
+        ! velocities are allocated and defined only for molecular dynamics
+        if (lmd) then
+           iunit = printout_base_open('.vel')
+           call printout_pos(iunit, vel*alat, nat, tps=elapsed_time, nfi=istep)
+           call printout_base_close(iunit)
+        endif
      endif
 
 
