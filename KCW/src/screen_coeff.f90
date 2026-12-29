@@ -38,6 +38,11 @@ SUBROUTINE screen_coeff ()
   USE symm_base,            ONLY : nsym
   USE cell_base,            ONLY : omega
   !
+  USE mod_sirius
+  USE klist,     ONLY : xk, ngk, igk_k
+  USE qpoint,    ONLY : nksq, ikqs
+  USE gvect,     ONLY : mill
+  !
   IMPLICIT NONE
   ! 
   INTEGER :: iq, nqs, spin_ref, is, ip, iq_ibz
@@ -86,6 +91,11 @@ SUBROUTINE screen_coeff ()
  !! COMPLEX(DP), ALLOCATABLE :: phase(:) !, wann_c(:,:)  !, rho_c(:,:)
   !! The phase associated to the hift k+q-> k'
   INTEGER :: ii
+#if defined(__SIRIUS)
+  INTEGER :: ik, ikq, ig, npwq
+  INTEGER, ALLOCATABLE :: gkvec_loc(:,:)
+  REAL(DP) :: vk(3)
+#endif
 
   ALLOCATE(rhowann(dffts%nnr, num_wann,nrho), rhor(dffts%nnr,nrho) )
   ALLOCATE(delta_vr(dffts%nnr,nspin_mag), delta_vr_(dffts%nnr,nspin_mag))
@@ -94,7 +104,7 @@ SUBROUTINE screen_coeff ()
 
   nqs = nqstot
   !
-  IF (nqs == 1) do_real_space = .TRUE. 
+  IF (nqs == 1) do_real_space = .TRUE.
   IF (do_real_space) THEN 
      ALLOCATE ( drhor_scf(dffts%nnr,nspin_mag) ) 
      !!JA drhor_scf = ZERO no needed
@@ -149,6 +159,14 @@ SUBROUTINE screen_coeff ()
     ! ... Retrive the rho_wann_q(r) from buffer in REAL space
     !
     IF (kcw_iverbosity .gt. -1 ) WRITE(stdout,'(8X, "INFO: rhowan_q(r) RETRIEVED"/)') 
+#if defined(__SIRIUS)
+    ! TODO: there were some logic change in KCW related to the new irr_bz flag
+    !       need to test if nscf with sirius works
+    IF ( .not. setup_pw ) THEN
+      CALL clear_sirius()
+      CALL setup_sirius()
+    END IF
+#endif
     !
     ! The NSCF can be run only once for each qpoint if we are not using symmeties
     ! If using symmetry this nneds to be done inside the wannier loop as each wannier 
@@ -157,6 +175,9 @@ SUBROUTINE screen_coeff ()
        CALL kcw_run_nscf(do_band)
        IF (kcw_iverbosity .gt. -1) WRITE(stdout,'(/,8X, "INFO: NSCF calculation DONE",/)')
     ENDIF
+#if defined(__SIRIUS)
+    CALL sirius_create_hamiltonian(gs_handler, h0_handler)
+#endif
     ! 
     IF (.NOT. irr_bz) THEN
        CALL kcw_initialize_ph ( ) 
@@ -166,6 +187,35 @@ SUBROUTINE screen_coeff ()
     ALLOCATE ( rhog (ngms,nrho) , delta_vg(ngms,nspin_mag), vh_rhog(ngms), drhog_scf (ngms, nspin_mag), delta_vg_(ngms,nspin_mag) )
     !
     IF ( lgamma .AND. .NOT. l_unique_manifold) CALL check_density (rhowann) 
+
+#if defined(__SIRIUS)
+    IF (.NOT. irr_bz) THEN
+      ALLOCATE(lr_kpoints(nksq))
+      ALLOCATE(lr_hamiltonians(nksq))
+
+      DO ik = 1, nksq
+        ikq = ikqs(ik)
+        npwq = ngk(ikq)
+
+        ! Fractional coordinates of k+q.
+        vk = MATMUL(TRANSPOSE(at), xk(:,ikq))
+
+        ! Preserve the local G-vector ordering used by QE wavefunctions.
+        ALLOCATE(gkvec_loc(3,npwq))
+        DO ig = 1, npwq
+          gkvec_loc(:,ig) = mill(:,igk_k(ig,ikq))
+        ENDDO
+
+        CALL sirius_create_kpoint(handler=sctx, vk=vk, num_gkvec_loc=npwq, gkvec_loc=gkvec_loc, &
+            kp_handler=lr_kpoints(ik))
+
+        CALL sirius_create_hamiltonian_k(h0_handler, lr_kpoints(ik), lr_hamiltonians(ik))
+
+        DEALLOCATE(gkvec_loc)
+      ENDDO
+    ENDIF
+#endif
+
     !
     !$acc enter data create(rhor, rhog, vh_rhog, delta_vr, delta_vr_, delta_vg, delta_vg_)
     !
@@ -357,6 +407,18 @@ SUBROUTINE screen_coeff ()
     ENDDO
     FLUSH(iun_res)
     !
+#if defined(__SIRIUS)
+    IF (ALLOCATED(lr_kpoints)) THEN
+      DO ik = 1, SIZE(lr_kpoints)
+        CALL sirius_free_handler(lr_hamiltonians(ik))
+        CALL sirius_free_handler(lr_kpoints(ik))
+      ENDDO
+      DEALLOCATE(lr_kpoints)
+      DEALLOCATE(lr_hamiltonians)
+    ENDIF
+    ! H0 owns the local FFT plans. With -use_qe_scf, clean_pw keeps the SIRIUS context.
+    CALL sirius_free_handler(h0_handler)
+#endif
     IF (.NOT. irr_bz) CALL clean_pw_kcw( )
     !$acc exit data delete(rhor, rhog , delta_vg, vh_rhog, delta_vg_ )
     !$acc exit data delete(delta_vr, delta_vr_ )
@@ -396,6 +458,8 @@ SUBROUTINE screen_coeff ()
     WRITE(876,'(i5)') num_wann
   ENDIF
   !
+  !opening a file for the alpha values in yml format
+  OPEN (954, file = 'kcw.yml')
   DO jwann = iorb_start, iorb_end
     !
     iwann = group_alpha(jwann)
@@ -415,6 +479,11 @@ SUBROUTINE screen_coeff ()
     alpha_final(iwann) = alpha
     IF (i_orb == -1) WRITE(876,'(i5, 2(3x, F16.12))') iwann, alpha, REAL(sh(iwann))
     !
+    !filling yml file
+    !
+    WRITE(954,'("iwann",I4.4,":")') iwann
+    WRITE(954,'(2X,"alpha:",F12.6)') alpha
+    !
   ENDDO
   DEALLOCATE(vki_u, sh, vki_r)
   !
@@ -422,6 +491,9 @@ SUBROUTINE screen_coeff ()
   IF ( i_orb == -1 ) CLOSE (876)
   !
   CALL kcw_deallocate_symmetry_arrays()
+#if defined(__SIRIUS)
+  CALL clear_sirius()
+#endif
   !
 9010 FORMAT(/, 8x, "iq =", i4, 3x, "iwann =", i4, 3x, "rPi_q =", 2f15.8, 3x, & 
                "rPi_q_RS =", 2f15.8, 3x, "uPi_q =", 2f15.8, 3x, "Self Hartree =", 2f15.8)

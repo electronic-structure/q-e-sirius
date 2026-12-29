@@ -8,7 +8,7 @@ endif()
 project(qe
     VERSION 8.0
     DESCRIPTION "ESPRESSO: opEn-Source Package for Research in Electronic Structure, Simulation, and Optimization"
-    LANGUAGES Fortran C)
+    LANGUAGES Fortran C CXX)
 
 if(${qe_BINARY_DIR} STREQUAL ${qe_SOURCE_DIR})
     message(FATAL_ERROR "QE source folder cannot be safely used as a build folder!")
@@ -23,6 +23,8 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${qe_BINARY_DIR}/lib
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${qe_BINARY_DIR}/bin 
     CACHE
     PATH "Single output directory for building all executables.")
+
+find_package(sirius CONFIG REQUIRED)
 
 ###########################################################
 # Build helpers
@@ -65,6 +67,10 @@ include(DetermineGPUFeatures)
 include(DetermineDeviceArchitectures)
 
 include(CMakeDependentOption)
+
+option(QE_ENABLE_SIRIUS
+    "enable SIRIUS interface" OFF)
+
 option(QE_ENABLE_MPI
     "enable distributed execution support via MPI" ON)
 option(QE_ENABLE_MPI_GPU_AWARE
@@ -447,7 +453,7 @@ if(QE_ENABLE_MPI)
         set(MPI_DETERMINE_LIBRARY_VERSION TRUE)
     endif()
 
-    find_package(MPI REQUIRED Fortran)
+    find_package(MPI REQUIRED Fortran C)
 
     set(MPI_IS_OPENMPI FALSE)
     if("${MPI_Fortran_LIBRARY_VERSION_STRING}" MATCHES "Open MPI"
@@ -592,7 +598,7 @@ qe_install_targets(qe_external_libxc)
 if(QE_ENABLE_LIBXC)
     target_compile_definitions(qe_external_libxc INTERFACE "__LIBXC")
 
-    find_package(Libxc 5.1.2 COMPONENTS Fortran)
+    find_package(Libxc CONFIG REQUIRED COMPONENTS Fortran)
     if (NOT Libxc_FOUND)
         message(STATUS "Libxc searching failed in CMake Module mode, trying Config mode")
         find_package(Libxc COMPONENTS Fortran CONFIG)
@@ -659,6 +665,10 @@ if(QE_ENABLE_HDF5)
         INTERFACE
             ${HDF5_C_DEFINITIONS})
 endif(QE_ENABLE_HDF5)
+
+if(QE_ENABLE_SIRIUS)
+    qe_add_global_compile_definitions(__SIRIUS)
+endif(QE_ENABLE_SIRIUS)
 
 ###########################################################
 # Tests

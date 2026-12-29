@@ -25,6 +25,8 @@ PROGRAM hp_main
                                 compute_hp, sum_pertq, perturb_only_atom,   &
                                 determine_num_pert_only, tmp_dir_save,      &
                                 determine_q_mesh_only, method
+  USE mod_sirius
+  USE mod_lr_addons,     ONLY : sirius_lr_create_kq_handlers, sirius_lr_free_kq_handlers
   !
   IMPLICIT NONE
   !
@@ -37,6 +39,9 @@ PROGRAM hp_main
   ! Initialize MPI, clocks, print initial messages
   !
   CALL mp_startup(start_images = .TRUE.)
+#if defined(__SIRIUS)
+  CALL sirius_initialize(call_mpi_init=.false.)
+#endif
   !
   CALL environment_start(code)
   !
@@ -129,12 +134,25 @@ PROGRAM hp_main
         !
         ! If necessary the bands are recalculated
         !
+#if defined(__SIRIUS)
+        IF ( .not. setup_pw ) THEN
+          CALL clear_sirius() 
+          CALL setup_sirius()
+        END IF
+#endif 
         IF (setup_pw) CALL hp_run_nscf(.true.) 
+        !
+#if defined(__SIRIUS)
+        CALL sirius_create_hamiltonian(gs_handler, h0_handler)
+#endif
         !
         ! Initialize the quantities which do not depend on
         ! the linear response of the system
         !
         CALL hp_load_q()
+#if defined(__SIRIUS)
+        CALL sirius_lr_create_kq_handlers()
+#endif
         !
         ! SCF solution of the linearized Kohn-Sham equation
         !
@@ -146,6 +164,9 @@ PROGRAM hp_main
         !
         ! Cleanup of the variables for the next q point
         !
+#if defined(__SIRIUS)
+        CALL sirius_lr_free_kq_handlers()
+#endif
         CALL hp_clean_q(.TRUE.)
         !
      ENDDO
@@ -237,6 +258,13 @@ PROGRAM hp_main
   CALL environment_end( )
   !
   IF ( use_para_diag ) CALL laxlib_end() 
+  !
+  !  finalize sirius at the very end
+#if defined(__SIRIUS)
+  CALL clear_sirius()
+  CALL sirius_finalize(call_mpi_fin=.false.)
+#endif
+
   CALL mp_global_end()
   !
 3336 FORMAT('     ',69('='))
