@@ -22,6 +22,7 @@ PROGRAM pioud
   USE mp_pools,                     ONLY : intra_pool_comm
   USE mp_bands,                     ONLY : intra_bgrp_comm, inter_bgrp_comm
   USE read_input,                   ONLY : read_input_file
+  USE sirius_check_input,           ONLY : check_sirius_driver
   USE command_line_options,         ONLY : input_file_, ndiag_
   USE trpmd_base,                   ONLY : initialize_polymer, explore_phasespace
   USE ring_input_parameters_module, ONLY : input_images, allocate_path_input_ions, &
@@ -89,6 +90,7 @@ PROGRAM pioud
     parsing_file_name = trim(engine_prefix)//trim(int_to_char(i))//".in"
     !
     CALL read_input_file ( 'PW', parsing_file_name )
+    CALL check_sirius_driver( 'pioud.x' )
     CALL iosys()
     !
     IF ( i == 1 ) THEN

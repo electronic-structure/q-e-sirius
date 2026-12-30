@@ -29,6 +29,7 @@ SUBROUTINE hp_readin()
                                nmix, nq1, nq2, nq3, alpha_mix, start_q, last_q, maxter, &
                                determine_q_mesh_only, no_metq0
   USE paw_variables,    ONLY : okpaw
+  USE sirius_check_input, ONLY : check_sirius_response
   !
   IMPLICIT NONE
   !
@@ -128,6 +129,11 @@ SUBROUTINE hp_readin()
   ! are actually supported by HP.
   !
   CALL input_sanity()
+  !
+  ! The linear solver is not used in post-processing runs
+  !
+  IF (.NOT.(compute_hp .OR. sum_pertq .OR. determine_num_pert_only .OR. &
+            determine_q_mesh_only)) CALL check_sirius_response( 'hp.x' )
   !
   RETURN
   !

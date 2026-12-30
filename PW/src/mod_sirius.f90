@@ -1959,107 +1959,20 @@ MODULE mod_sirius
     !-----------------------------------------------------------------------
     !! Put the information about XC potentials into SIRIUS.
     !
-    USE xc_lib
+    USE sirius_check_input,   ONLY : sirius_xc_names
     USE funct,                ONLY : get_dft_name
     !
     IMPLICIT NONE
     !
-    INTEGER :: iexch, icorr, igcx, igcc, imeta, imetac
+    CHARACTER(LEN=32) :: exch, corr
+    LOGICAL :: ok
     !
-    iexch  = xclib_get_id( 'LDA', 'EXCH' )
-    icorr  = xclib_get_id( 'LDA', 'CORR' )
-    igcx   = xclib_get_id( 'GGA', 'EXCH' )
-    igcc   = xclib_get_id( 'GGA', 'CORR' )
-    imeta  = xclib_get_id( 'MGGA','EXCH' )
-    imetac = xclib_get_id( 'MGGA','CORR' )
-    !WRITE(*,*)iexch,icorr,igcx,igcc,imeta,imetac
-    !WRITE(*,*)trim(get_dft_name())
+    CALL sirius_xc_names( exch, corr, ok )
+    IF (.NOT.ok) CALL errore( 'put_xc_functional_to_sirius', &
+      &'XC functional '//TRIM(get_dft_name())//' is not available', 1 )
     !
-    IF (imeta.NE.0.OR.imetac.NE.0) THEN
-      STOP ("interface for meta-XC functional is not implemented")
-    ENDIF
-    !
-    IF (iexch.NE.0.AND.igcx.EQ.0) THEN
-      SELECT CASE(iexch)
-      CASE(0)
-      CASE(1)
-        CALL sirius_add_xc_functional(sctx, "XC_LDA_X")
-      CASE default
-        STOP ("interface for this exchange functional is not implemented")
-      END SELECT
-    ENDIF
-    !
-    IF (iexch.NE.0.AND.igcx.NE.0) THEN
-      SELECT CASE(igcx)
-      CASE(0)
-      CASE(2)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PW91")
-      CASE(3)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PBE")
-      CASE(101)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PBE")
-      CASE(10)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PBE_SOL")
-      CASE default
-        WRITE(*,*)igcx
-        STOP ("interface for this gradient exchange functional is not implemented")
-      END SELECT
-    ENDIF
-    !
-    IF (iexch.EQ.0.AND.igcx.NE.0) THEN
-      SELECT CASE(igcx)
-      CASE(101)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PBE")
-      CASE(109)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PW91")
-      CASE(116)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_X_PBE_SOL")
-      CASE default
-        WRITE(*,*)igcx
-        STOP ("interface for this gradient exchange functional is not implemented")
-      END SELECT
-    ENDIF
-    !
-    IF (icorr.NE.0.AND.igcc.EQ.0) THEN
-      SELECT CASE(icorr)
-      CASE(0)
-      CASE(1)
-        CALL sirius_add_xc_functional(sctx, "XC_LDA_C_PZ")
-      CASE(4)
-        CALL sirius_add_xc_functional(sctx, "XC_LDA_C_PW")
-      CASE default
-        STOP ("interface for this correlation functional is not implemented")
-      END SELECT
-    ENDIF
-    !
-    IF (icorr.NE.0.AND.igcc.NE.0) THEN
-      SELECT CASE(igcc)
-      CASE(0)
-      CASE(2)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PW91")
-      CASE(4)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PBE")
-      CASE(130)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PBE")
-      CASE(8)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PBE_SOL")
-      CASE default
-        STOP ("interface for this gradient correlation functional is not implemented")
-      END SELECT
-    ENDIF
-    !
-    IF (icorr.EQ.0.AND.igcc.NE.0) THEN
-      SELECT CASE(igcc)
-      CASE(130)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PBE")
-      CASE(133)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PBE_SOL")
-      CASE(134)
-        CALL sirius_add_xc_functional(sctx, "XC_GGA_C_PW91")
-      CASE default
-        STOP ("interface for this gradient correlation functional is not implemented")
-      END SELECT
-    ENDIF
+    IF (exch.NE.' ') CALL sirius_add_xc_functional(sctx, TRIM(exch))
+    IF (corr.NE.' ') CALL sirius_add_xc_functional(sctx, TRIM(corr))
     !
   END SUBROUTINE put_xc_functional_to_sirius
   !

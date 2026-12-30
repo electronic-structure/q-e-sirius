@@ -41,6 +41,7 @@ SUBROUTINE screen_coeff ()
   USE cell_base,            ONLY : omega
   !
   USE mod_sirius
+  USE sirius_check_input,   ONLY : check_sirius_nscf
   !
   IMPLICIT NONE
   ! 
@@ -143,6 +144,7 @@ SUBROUTINE screen_coeff ()
     ! ... Retrive the rho_wann_q(r) from buffer in REAL space
     !
     IF (kcw_iverbosity .gt. -1 ) WRITE(stdout,'(8X, "INFO: rhowan_q(r) RETRIEVED"/)') 
+    IF (setup_pw) CALL check_sirius_nscf( 'kcw.x' )
 #if defined(__SIRIUS)
     ! TODO: there were some logic change in KCW related to the new irr_bz flag
     !       need to test if nscf with sirius works

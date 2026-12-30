@@ -14,6 +14,7 @@ SUBROUTINE iosys()
   !! more *iosys* routines, containing input_parameters module
   !
   USE input_parameters,      ONLY : deallocate_input_parameters
+  USE sirius_check_input,    ONLY : check_sirius_input
   !
   USE qexsd_input,           ONLY : qexsd_input_obj
   USE qes_types_module,      ONLY : input_type
@@ -79,6 +80,10 @@ SUBROUTINE iosys()
   ! ... (e.g. depending upon control variables, cell, positions, cutoffs, ...)
   !
   CALL iosys_end()
+  !
+  ! ... stop if some options are not supported by SIRIUS
+  !
+  CALL check_sirius_input()
   !
   ! ... End of processing input parameters - write to xml file and free memory
   !

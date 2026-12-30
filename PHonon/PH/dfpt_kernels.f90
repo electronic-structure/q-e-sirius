@@ -126,6 +126,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, drhos, drhop, 
    USE lr_nc_mag,            ONLY : int3_nc_save
    USE apply_dpot_mod,       ONLY : apply_dpot_allocate, apply_dpot_deallocate
    USE response_kernels,     ONLY : sternheimer_kernel
+   USE sirius_check_input,   ONLY : check_sirius_solver
    USE two_chem,             ONLY : twochem
    USE lr_two_chem,          ONLY : allocate_twochem, deallocate_twochem
    !
@@ -202,6 +203,8 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, drhos, drhop, 
    !! timing variables
    !
    !  This routine is task group aware
+   !
+   CALL check_sirius_solver( 'ph.x' )
    !
    CALL start_clock('dfpt_kernel')
    !

@@ -46,6 +46,7 @@ PROGRAM lr_eels_main
   USE noncollin_module,      ONLY : noncolin
   USE lsda_mod,              ONLY : nspin
   USE lrus,                  ONLY : intq, intq_nc
+  USE sirius_check_input,    ONLY : check_sirius_solver
   !
   IMPLICIT NONE
   !
@@ -82,6 +83,7 @@ PROGRAM lr_eels_main
   ! define the tmp_dir directory.
   !
   CALL lr_readin ( )
+  IF (okvan) CALL check_sirius_solver( 'turbo_eels.x with ultrasoft or PAW' )
   !
   CALL check_stop_init()
   !

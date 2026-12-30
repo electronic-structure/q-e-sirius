@@ -39,6 +39,7 @@ SUBROUTINE kcw_readin()
   USE exx_base,           ONLY : x_gamma_extrapolation
   USE mp_pools,           ONLY : npool
   USE xc_lib,             ONLY : xclib_dft_is
+  USE sirius_check_input, ONLY : check_sirius_response
   !
   IMPLICIT NONE
   !
@@ -284,6 +285,9 @@ SUBROUTINE kcw_readin()
   !
   WRITE( stdout, '(5X,"INFO: Reading pwscf data")')
   CALL read_file ( )
+  !
+  ! The potential was computed in read_file: check do_comp_mt before it is overwritten
+  IF (calculation == 'screen') CALL check_sirius_response( 'kcw.x' )
   !
   ! Overwrite do_compt_mt from file. do_comp_mt (actually assume_isolated) is read from file since 
   ! Feb 18 2024. See: https://gitlab.com/QEF/q-e/-/commit/509f059b74461865705b0de9620f42913990058a

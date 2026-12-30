@@ -125,6 +125,7 @@ set(src_pw
    src/ldaU.f90 
    src/make_pointlists.f90 
    src/mod_sirius.f90
+   src/sirius_check_input.f90
    src/manypw.f90 
    src/martyna_tuckerman.f90 
    src/memory_report.f90 

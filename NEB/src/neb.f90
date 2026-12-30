@@ -20,6 +20,7 @@ PROGRAM neb
   USE mp_images,         ONLY : nimage, inter_image_comm
   USE read_input,        ONLY : read_input_file
   USE command_line_options,  ONLY : input_file_
+  USE sirius_check_input,    ONLY : check_sirius_driver
   !
   USE path_variables,    ONLY : conv_path
   USE path_base,         ONLY : initialize_path, search_mep
@@ -85,6 +86,7 @@ PROGRAM neb
                                     meta_ionode_id, inter_image_comm, ios )
     !
     CALL read_input_file ( 'PW', parsing_file_name )
+    CALL check_sirius_driver( 'neb.x' )
     CALL iosys()
     !
     IF ( i == 1 ) THEN
