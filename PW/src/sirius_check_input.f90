@@ -15,7 +15,8 @@ MODULE sirius_check_input
   IMPLICIT NONE
   !
   PRIVATE
-  PUBLIC :: check_sirius_input, check_sirius_driver, sirius_xc_names
+  PUBLIC :: check_sirius_input, check_sirius_driver, sirius_xc_names, &
+            check_sirius_response, check_sirius_nscf, check_sirius_solver
   !
   INTEGER :: nerr = 0
   !! number of unsupported options found
@@ -68,6 +69,88 @@ CONTAINS
 #endif
     !
   END SUBROUTINE check_sirius_driver
+  !
+  !--------------------------------------------------------------------------
+  SUBROUTINE check_sirius_response( driver )
+    !------------------------------------------------------------------------
+    !! For linear-response programs, after read_file. They always use the linear
+    !! solver of SIRIUS, also with -use_qe_scf, and SIRIUS computes its own
+    !! potential from the density. Uses only variables restored by read_file.
+    !
+    USE noncollin_module,  ONLY : noncolin, i_cons
+    USE extfield,          ONLY : tefield, dipfield, gate
+    USE bp,                ONLY : lelfield
+    USE martyna_tuckerman, ONLY : do_comp_mt
+    USE rism3d_facade,     ONLY : lrism3d
+    USE control_flags,     ONLY : ts_vdw, mbd_vdw
+#if defined(__ENVIRON)
+    USE plugin_flags,      ONLY : use_environ
+#endif
+    !
+    IMPLICIT NONE
+    !
+    CHARACTER(LEN=*), INTENT(IN) :: driver
+    CHARACTER(LEN=*), PARAMETER :: nopot = 'missing in the Hamiltonian'
+    !
+#if defined(__SIRIUS)
+    nerr = 0
+    CALL unsupported( noncolin,   'noncolin', &
+                      'the linear solver handles only one spin component' )
+    CALL unsupported( tefield .OR. dipfield, 'tefield/dipfield', nopot )
+    CALL unsupported( gate,       'gate', nopot )
+    CALL unsupported( lelfield,   'lelfield', nopot )
+    CALL unsupported( do_comp_mt, "assume_isolated='martyna-tuckerman'", nopot )
+    CALL unsupported( i_cons /= 0, 'constrained_magnetization', nopot )
+    CALL unsupported( lrism3d,    'trism', nopot )
+    CALL unsupported( ts_vdw .OR. mbd_vdw, "vdw_corr='ts'/'mbd'", nopot )
+#if defined(__ENVIRON)
+    CALL unsupported( use_environ, 'Environ', nopot )
+#endif
+    CALL check_xc()
+    !
+    IF ( nerr > 0 ) CALL errore( 'check_sirius_response', 'pw.x options not '// &
+         'supported by SIRIUS in ' // TRIM(driver) // ' (listed in the output); '// &
+         'use a build without SIRIUS', nerr )
+#endif
+    !
+  END SUBROUTINE check_sirius_response
+  !
+  !--------------------------------------------------------------------------
+  SUBROUTINE check_sirius_nscf( driver )
+    !------------------------------------------------------------------------
+    !! For linear-response programs, before their nscf step: the ground state
+    !! needed by the linear solver is set up in non_scf_ph, if SIRIUS is used there.
+    !
+    USE input_parameters, ONLY : use_sirius_scf
+    !
+    IMPLICIT NONE
+    !
+    CHARACTER(LEN=*), INTENT(IN) :: driver
+    !
+#if defined(__SIRIUS)
+    IF ( .NOT. use_sirius_scf ) &
+       CALL errore( 'check_sirius_nscf', 'the nscf step of ' // TRIM(driver) // &
+                    ' needs SIRIUS, run without -use_qe_scf and -sirius_nlcg', 1 )
+#endif
+    !
+  END SUBROUTINE check_sirius_nscf
+  !
+  !--------------------------------------------------------------------------
+  SUBROUTINE check_sirius_solver( driver )
+    !------------------------------------------------------------------------
+    !! For linear-response programs which call the solver or the augmentation
+    !! charge of SIRIUS (LR_Modules), but never set up SIRIUS.
+    !
+    IMPLICIT NONE
+    !
+    CHARACTER(LEN=*), INTENT(IN) :: driver
+    !
+#if defined(__SIRIUS)
+    CALL errore( 'check_sirius_solver', TRIM(driver) // ' does not work in a '// &
+                 'build with SIRIUS, use a build without it', 1 )
+#endif
+    !
+  END SUBROUTINE check_sirius_solver
   !
   !--------------------------------------------------------------------------
   SUBROUTINE unsupported( cond, option, reason )

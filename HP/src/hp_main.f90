@@ -26,6 +26,7 @@ PROGRAM hp_main
                                 determine_num_pert_only, tmp_dir_save,      &
                                 determine_q_mesh_only
   USE mod_sirius
+  USE sirius_check_input, ONLY : check_sirius_nscf
   !
   IMPLICIT NONE
   !
@@ -139,6 +140,7 @@ PROGRAM hp_main
           CALL setup_sirius()
         END IF
 #endif 
+        IF (setup_pw) CALL check_sirius_nscf( 'hp.x' )
         IF (setup_pw) CALL hp_run_nscf(.true.) 
         !
 #if defined(__SIRIUS)

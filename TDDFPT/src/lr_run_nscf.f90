@@ -26,10 +26,13 @@ SUBROUTINE lr_run_nscf( )
   USE gvect,           ONLY : gcutm
   USE gvecs,           ONLY : gcutms
   USE rism_module,     ONLY : lrism, rism_set_restart
+  USE sirius_check_input, ONLY : check_sirius_driver
   !
   IMPLICIT NONE
   !
   LOGICAL :: exst
+  !
+  CALL check_sirius_driver( 'The nscf step of TDDFPT' )
   !
   CALL start_clock( 'lr_run_nscf' )
   !

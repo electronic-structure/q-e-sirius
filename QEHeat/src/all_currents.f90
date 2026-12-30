@@ -55,6 +55,7 @@ program all_currents
    use mp, ONLY: mp_bcast, mp_barrier
    USE mp_bands, ONLY: intra_bgrp_comm
    USE read_input, ONLY: read_input_file
+   USE sirius_check_input, ONLY: check_sirius_driver
    USE command_line_options, ONLY: input_file_, command_line, ndiag_, nimage_
    USE check_stop, ONLY: check_stop_init
 
@@ -236,6 +237,7 @@ program all_currents
 
    ! try to see if there was in interrupted calculation
    call set_first_step_restart(restart, file_output, first_step)
+   call check_sirius_driver('all_currents.x')
    call iosys()    ! ../PW/src/input.f90    save in internal variables
    call check_stop_init() ! ../PW/src/input.f90
 

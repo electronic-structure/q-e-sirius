@@ -26,7 +26,7 @@ SUBROUTINE run_nscf(do_band, iq)
   USE disp,            ONLY : lgamma_iq
   USE control_ph,      ONLY : recover, tmp_dir_phq, &
                               ext_restart, bands_computed, newgrid, qplot, &
-                              only_wfc
+                              only_wfc, trans, epsil
   USE io_global,       ONLY : stdout, ionode
   !USE save_ph,         ONLY : tmp_dir_save
   !
@@ -46,6 +46,7 @@ SUBROUTINE run_nscf(do_band, iq)
   USE mp,              ONLY : mp_barrier
   USE rism_module,     ONLY : lrism, rism_set_restart
   USE two_chem,        ONLY : twochem
+  USE sirius_check_input, ONLY : check_sirius_driver, check_sirius_solver
   USE input_parameters, ONLY : occupations
 
   !
@@ -80,6 +81,13 @@ SUBROUTINE run_nscf(do_band, iq)
      IF (.NOT.lgamma_iq(iq).OR.(qplot.AND.iq>1)) CALL &
                                   set_small_group_of_q(nsymq,invsymq,minus_q)
      RETURN
+  ENDIF
+  !
+  ! Stop before the nscf calculation if it can't be done, or can't be used
+  !
+  IF (do_band .AND. .NOT. elph_mat) THEN
+     IF (trans .OR. epsil) CALL check_sirius_solver( 'ph.x' )
+     CALL check_sirius_driver( 'The nscf step of ph.x' )
   ENDIF
   !
   CALL clean_pw( .FALSE. )
